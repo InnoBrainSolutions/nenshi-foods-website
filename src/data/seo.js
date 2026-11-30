@@ -1,0 +1,358 @@
+// ============================================================================
+// NENSHI FOODS — PER-ROUTE SEO METADATA & VALIDATED SCHEMA.ORG JSON-LD ENGINE
+// Canonical Host: https://www.nenshifoods.in
+// ============================================================================
+
+import { STORE_CONFIG } from '../config/store';
+import { SIGNATURE_MITHAI, GIFT_BOXES, getSignatureProductBySlug } from './products';
+
+export const SITE_URL = STORE_CONFIG.siteUrl; // https://www.nenshifoods.in
+
+export const INDEXABLE_ROUTES = [
+  "/",
+  "/mithai/",
+  "/mithai/kaju-katli/",
+  "/mithai/milk-cake/",
+  "/mithai/mawa-peda/",
+  "/mithai/besan-laddoo/",
+  "/gift-boxes/",
+  "/privacy-terms/"
+];
+
+function absoluteUrl(path = "/") {
+  if (!path) return `${SITE_URL}/`;
+  if (path.startsWith("http://") || path.startsWith("https://")) return path;
+  return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
+}
+
+function buildOrganizationNode() {
+  return {
+    "@type": "FoodEstablishment",
+    "@id": `${SITE_URL}/#organization`,
+    name: STORE_CONFIG.name,
+    legalName: STORE_CONFIG.legalName,
+    url: `${SITE_URL}/`,
+    logo: {
+      "@type": "ImageObject",
+      url: absoluteUrl("/images/nenshi-logo-512.png"),
+      width: 512,
+      height: 512
+    },
+    image: absoluteUrl("/images/nanshi_hero.webp"),
+    description:
+      "Traditional Indian sweets (mithai) handcrafted with pure cow ghee, whole nuts, and real milk since 1968 in Kukshi, Madhya Pradesh.",
+    telephone: "+91-90398-21471",
+    priceRange: "₹₹",
+    servesCuisine: "Indian Sweets & Mithai",
+    foundingDate: STORE_CONFIG.est,
+    identifier: `FSSAI: ${STORE_CONFIG.fssaiNumber}`,
+    sameAs: [STORE_CONFIG.facebookUrl],
+    address: {
+      "@type": "PostalAddress",
+      ...STORE_CONFIG.addressStructured
+    }
+  };
+}
+
+function buildWebSiteNode() {
+  return {
+    "@type": "WebSite",
+    "@id": `${SITE_URL}/#website`,
+    url: `${SITE_URL}/`,
+    name: STORE_CONFIG.name,
+    publisher: {
+      "@id": `${SITE_URL}/#organization`
+    }
+  };
+}
+
+function buildBreadcrumbList(items) {
+  return {
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((crumb, idx) => ({
+      "@type": "ListItem",
+      position: idx + 1,
+      name: crumb.name,
+      item: absoluteUrl(crumb.path)
+    }))
+  };
+}
+
+function buildProductSchema(product, { includeUrl = true } = {}) {
+  const productUrl = absoluteUrl(product.url);
+  const images = [absoluteUrl(product.image)];
+  if (product.packagingImage) {
+    images.push(absoluteUrl(product.packagingImage));
+  }
+
+  let offers;
+  if (Array.isArray(product.sizes) && product.sizes.length > 0) {
+    offers = product.sizes.map((s) => ({
+      "@type": "Offer",
+      name: `${product.name} (${s.size} Box)`,
+      price: String(s.priceINR),
+      priceCurrency: "INR",
+      availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: productUrl,
+      seller: {
+        "@id": `${SITE_URL}/#organization`
+      }
+    }));
+  } else {
+    offers = {
+      "@type": "Offer",
+      name: product.name,
+      price: String(product.priceINR),
+      priceCurrency: "INR",
+      availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
+      url: productUrl,
+      seller: {
+        "@id": `${SITE_URL}/#organization`
+      }
+    };
+  }
+
+  const node = {
+    "@type": "Product",
+    "@id": `${productUrl}#product`,
+    name: product.name,
+    description: product.description,
+    image: images,
+    category: product.category,
+    brand: {
+      "@type": "Brand",
+      name: STORE_CONFIG.name
+    },
+    offers
+  };
+
+  if (includeUrl) {
+    node.url = productUrl;
+  }
+
+  return node;
+}
+
+export function getRouteSEO(pathname) {
+  const normalized = pathname === "/404" || pathname === "/404.html"
+    ? "/404"
+    : pathname === "/"
+      ? "/"
+      : `/${pathname.replace(/^\/+|\/+$/g, "")}/`;
+
+  // 1. Homepage
+  if (normalized === "/") {
+    return {
+      route: "/",
+      title: "Nenshi Foods · Traditional Indian Sweets & Mithai Gift Boxes",
+      description:
+        "Handcrafted traditional Indian sweets (mithai) made with pure cow ghee, real milk & whole nuts since 1968. Explore Kaju Katli, Milk Cake, Mawa Peda & Besan Laddoo.",
+      canonical: absoluteUrl("/"),
+      robots: "index, follow",
+      ogType: "website",
+      ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+      preloadImage: {
+        href: "/images/kaju_katli_luxury-560.webp",
+        srcSet: "/images/kaju_katli_luxury-560.webp 560w, /images/kaju_katli_luxury.webp 1024w",
+        sizes: "(max-width: 767px) 190px, 320px"
+      },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          buildOrganizationNode(),
+          buildWebSiteNode(),
+          {
+            "@type": "ItemList",
+            "@id": `${SITE_URL}/#mithai-collection`,
+            name: "Signature Mithai Collection",
+            numberOfItems: SIGNATURE_MITHAI.length,
+            itemListElement: SIGNATURE_MITHAI.map((item, idx) => ({
+              "@type": "ListItem",
+              position: idx + 1,
+              name: item.name,
+              url: absoluteUrl(item.url)
+            }))
+          }
+        ]
+      }
+    };
+  }
+
+  // 2. Signature Mithai Category Page
+  if (normalized === "/mithai/") {
+    return {
+      route: "/mithai/",
+      title: "Signature Indian Mithai · Kaju Katli, Milk Cake & Peda | Nenshi Foods",
+      description:
+        "Browse Nenshi Foods signature Indian mithai crafted daily in small batches with pure cow ghee and real milk: Kaju Katli, Milk Cake, Mawa Peda, and Besan Laddoo.",
+      canonical: absoluteUrl("/mithai/"),
+      robots: "index, follow",
+      ogType: "website",
+      ogImage: absoluteUrl("/images/kaju_katli_luxury.webp"),
+      preloadImage: {
+        href: "/images/kaju_katli_luxury-560.webp",
+        srcSet: "/images/kaju_katli_luxury-560.webp 560w, /images/kaju_katli_luxury.webp 1024w",
+        sizes: "(max-width: 767px) 92vw, 300px"
+      },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          buildOrganizationNode(),
+          {
+            "@type": "CollectionPage",
+            "@id": `${SITE_URL}/mithai/#webpage`,
+            url: absoluteUrl("/mithai/"),
+            name: "Signature Traditional Indian Mithai",
+            description:
+              "Traditional Indian sweets handcrafted daily in pure cow ghee and slow-reduced cow milk.",
+            isPartOf: { "@id": `${SITE_URL}/#website` }
+          },
+          {
+            "@type": "ItemList",
+            "@id": `${SITE_URL}/mithai/#itemlist`,
+            name: "Signature Mithai",
+            numberOfItems: SIGNATURE_MITHAI.length,
+            itemListElement: SIGNATURE_MITHAI.map((item, idx) => ({
+              "@type": "ListItem",
+              position: idx + 1,
+              url: absoluteUrl(item.url),
+              item: buildProductSchema(item)
+            }))
+          },
+          buildBreadcrumbList([
+            { name: "Home", path: "/" },
+            { name: "Signature Mithai", path: "/mithai/" }
+          ])
+        ]
+      }
+    };
+  }
+
+  // 3. Individual Signature Mithai Product Pages
+  if (normalized.startsWith("/mithai/")) {
+    const slug = normalized.replace(/^\/mithai\/|\/$/g, "");
+    const product = getSignatureProductBySlug(slug);
+    if (product) {
+      return {
+        route: product.url,
+        title: `${product.name} (${product.titleHindi}) · 250g & 500g Box | Nenshi Foods`,
+        description: `${product.description.slice(0, 130)} Order 250g (₹${product.priceINR}) or 500g (₹${product.price500INR}) fresh via WhatsApp.`,
+        canonical: absoluteUrl(product.url),
+        robots: "index, follow",
+        ogType: "product",
+        ogImage: absoluteUrl(product.image),
+        preloadImage: {
+          href: product.mobileImage || product.image,
+          srcSet: product.mobileImage ? `${product.mobileImage} 560w, ${product.image} 1024w` : undefined,
+          sizes: "(max-width: 767px) 92vw, 520px"
+        },
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            buildOrganizationNode(),
+            buildProductSchema(product),
+            buildBreadcrumbList([
+              { name: "Home", path: "/" },
+              { name: "Signature Mithai", path: "/mithai/" },
+              { name: product.name, path: product.url }
+            ])
+          ]
+        }
+      };
+    }
+  }
+
+  // 4. Luxury Mithai Gift Boxes Category Page
+  if (normalized === "/gift-boxes/") {
+    return {
+      route: "/gift-boxes/",
+      title: "Luxury Indian Mithai Gift Boxes & Festive Hampers | Nenshi Foods",
+      description:
+        "Explore Nenshi Foods handcrafted mithai gift boxes for weddings, festivals, and celebrations: The Heritage Gift Box, Festive Hamper, Classic Mithai Box, and Celebration Box.",
+      canonical: absoluteUrl("/gift-boxes/"),
+      robots: "index, follow",
+      ogType: "website",
+      ogImage: absoluteUrl("/images/ref1.webp"),
+      preloadImage: {
+        href: "/images/ref1-640.webp",
+        srcSet: "/images/ref1-640.webp 640w, /images/ref1.webp 2048w",
+        sizes: "(max-width: 767px) 92vw, 480px"
+      },
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          buildOrganizationNode(),
+          {
+            "@type": "CollectionPage",
+            "@id": `${SITE_URL}/gift-boxes/#webpage`,
+            url: absoluteUrl("/gift-boxes/"),
+            name: "Luxury Indian Mithai Gift Boxes",
+            description:
+              "Assorted traditional Indian sweets and dry fruit luxury gift boxes by Nenshi Foods.",
+            isPartOf: { "@id": `${SITE_URL}/#website` }
+          },
+          {
+            "@type": "ItemList",
+            "@id": `${SITE_URL}/gift-boxes/#itemlist`,
+            name: "Mithai Gift Boxes",
+            numberOfItems: GIFT_BOXES.length,
+            itemListElement: GIFT_BOXES.map((box, idx) => ({
+              "@type": "ListItem",
+              position: idx + 1,
+              url: absoluteUrl(box.url),
+              item: buildProductSchema(box)
+            }))
+          },
+          buildBreadcrumbList([
+            { name: "Home", path: "/" },
+            { name: "Gift Boxes", path: "/gift-boxes/" }
+          ])
+        ]
+      }
+    };
+  }
+
+  // 5. Privacy Policy & Terms Page
+  if (normalized === "/privacy-terms/") {
+    return {
+      route: "/privacy-terms/",
+      title: "Privacy Policy & Terms of Order | Nenshi Foods",
+      description:
+        "Privacy policy, WhatsApp direct ordering terms, food safety (FSSAI Lic. No. 21426990001615), and perishable dispatch guidelines for Nenshi Foods.",
+      canonical: absoluteUrl("/privacy-terms/"),
+      robots: "index, follow",
+      ogType: "website",
+      ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          buildOrganizationNode(),
+          {
+            "@type": "WebPage",
+            "@id": `${SITE_URL}/privacy-terms/#webpage`,
+            url: absoluteUrl("/privacy-terms/"),
+            name: "Privacy Policy & Terms of Order",
+            isPartOf: { "@id": `${SITE_URL}/#website` }
+          },
+          buildBreadcrumbList([
+            { name: "Home", path: "/" },
+            { name: "Privacy & Terms", path: "/privacy-terms/" }
+          ])
+        ]
+      }
+    };
+  }
+
+  // 6. Genuine 404 Not Found Page
+  return {
+    route: "/404",
+    isNotFound: true,
+    title: "Page Not Found (404) | Nenshi Foods",
+    description: "The requested page could not be found on Nenshi Foods. Explore our signature Indian mithai and luxury gift boxes.",
+    canonical: null,
+    robots: "noindex, follow",
+    ogType: "website",
+    ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+    jsonLd: null
+  };
+}

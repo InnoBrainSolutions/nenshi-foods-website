@@ -1,7 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { ShoppingBag, Menu, X } from 'lucide-react';
+import { Link } from '../router';
 
-export default function Header({ cartCount, onOpenCart, currency, onToggleCurrency }) {
+export default function Header({ cartCount, onOpenCart, currency, onToggleCurrency, currentPath = '/' }) {
   const [scrolled, setScrolled] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
@@ -22,11 +23,12 @@ export default function Header({ cartCount, onOpenCart, currency, onToggleCurren
             FRESH MITHAI DISPATCHED DAILY · CAREFULLY PACKED FOR SAFE DELIVERY
           </span>
           <div className="announcement-right">
-            <button 
+            <button
+              type="button"
               className="currency-toggle-btn"
               onClick={onToggleCurrency}
               title="Switch currency"
-              aria-label="Toggle currency"
+              aria-label={`Switch currency, currently ${currency}`}
             >
               {currency}
             </button>
@@ -41,59 +43,73 @@ export default function Header({ cartCount, onOpenCart, currency, onToggleCurren
       {/* Main Navigation Bar */}
       <nav className="main-nav" aria-label="Main Navigation">
         <div className="container nav-container">
-          
           {/* Mobile Menu Button */}
-          <button 
+          <button
+            type="button"
             className="mobile-menu-btn"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            aria-label="Toggle Menu"
+            aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
           </button>
 
           {/* Left Nav Links */}
           <div className="nav-links nav-left">
-            <a href="#sweet-showcase" className="nav-item">Our Sweets</a>
-            <a href="#collection" className="nav-item">All Mithai</a>
+            <Link
+              to="/mithai/"
+              className={`nav-item ${currentPath.startsWith('/mithai/') ? 'nav-item-active' : ''}`}
+            >
+              Our Mithai
+            </Link>
+            <Link
+              to="/gift-boxes/"
+              className={`nav-item ${currentPath === '/gift-boxes/' ? 'nav-item-active' : ''}`}
+            >
+              Gift Boxes
+            </Link>
           </div>
 
-          {/* Center Brand Crest with magnetic pull */}
-          <a href="#" className="brand-crest" data-magnetic aria-label="Nenshi Foods Home">
+          {/* Center Brand Crest — accessible name matches visible text */}
+          <Link to="/" className="brand-crest" data-magnetic>
             <div className="crest-emblem">
               <span className="crest-title font-swash">Nenshi</span>
               <span className="crest-tag font-sans">FOODS</span>
             </div>
-            <span className="crest-sub">मिठास · EST. 1968</span>
-          </a>
+            <span className="crest-sub" aria-hidden="true">मिठास · EST. 1968</span>
+          </Link>
 
           {/* Right Nav Links */}
           <div className="nav-links nav-right">
-            <a href="#crafts" className="nav-item">How We Make It</a>
-            <a href="#unboxing" className="nav-item">Gift Boxes</a>
-            
-            {/* Bag Button with magnetic pull */}
-            <button 
+            <Link to="/#crafts" className="nav-item">How We Make It</Link>
+            <Link to="/#purity" className="nav-item">Purity</Link>
+
+            {/* Bag Button */}
+            <button
+              type="button"
               className="bag-btn"
               data-magnetic
               onClick={onOpenCart}
-              aria-label={`View Shopping Bag, ${cartCount} items`}
             >
-              <ShoppingBag size={17} />
+              <ShoppingBag size={17} aria-hidden="true" />
               <span className="bag-label">Bag</span>
-              <span className="bag-count">{cartCount}</span>
+              <span className="bag-count">
+                {cartCount}
+                <span className="sr-only"> items</span>
+              </span>
             </button>
           </div>
 
-          {/* The bag remains a first-class action on small screens. */}
+          {/* Mobile Bag Button */}
           <button
+            type="button"
             className="mobile-bag-btn"
             onClick={onOpenCart}
-            aria-label={`View Shopping Bag, ${cartCount} items`}
+            aria-label={`Open shopping bag, ${cartCount} items`}
           >
-            <ShoppingBag size={20} strokeWidth={1.8} />
+            <ShoppingBag size={20} strokeWidth={1.8} aria-hidden="true" />
             <span className="mobile-bag-count">{cartCount}</span>
           </button>
-
         </div>
       </nav>
 
@@ -101,16 +117,17 @@ export default function Header({ cartCount, onOpenCart, currency, onToggleCurren
       {mobileMenuOpen && (
         <div className="mobile-drawer">
           <div className="mobile-drawer-links">
-            <a href="#sweet-showcase" onClick={() => setMobileMenuOpen(false)}>Our Sweets</a>
-            <a href="#collection" onClick={() => setMobileMenuOpen(false)}>All Mithai</a>
-            <a href="#crafts" onClick={() => setMobileMenuOpen(false)}>How We Make It</a>
-            <a href="#unboxing" onClick={() => setMobileMenuOpen(false)}>Gift Boxes</a>
+            <Link to="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
+            <Link to="/mithai/" onClick={() => setMobileMenuOpen(false)}>Signature Mithai</Link>
+            <Link to="/gift-boxes/" onClick={() => setMobileMenuOpen(false)}>Gift Boxes</Link>
+            <Link to="/#crafts" onClick={() => setMobileMenuOpen(false)}>How We Make It</Link>
+            <Link to="/#purity" onClick={() => setMobileMenuOpen(false)}>Our Purity Promise</Link>
             <div className="mobile-drawer-footer">
-              <button className="btn-outline-gold" onClick={onToggleCurrency}>
+              <button type="button" className="btn-outline-gold" onClick={onToggleCurrency}>
                 Currency: {currency}
               </button>
               <div className="veg-badge-inline">
-                <span className="veg-stamp" />
+                <span className="veg-stamp" aria-hidden="true" />
                 <span>100% Pure Vegetarian</span>
               </div>
             </div>

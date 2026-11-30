@@ -1,13 +1,12 @@
 import React, { useState, useEffect } from 'react';
 import { X, Trash2, Plus, Minus, ArrowRight, ArrowLeft, ShieldCheck, Check, MessageCircle, MapPin, Phone, User, Send } from 'lucide-react';
 import { STORE_CONFIG } from '../config/store';
-import { trackInitiateCheckout, trackWhatsAppPurchase } from '../utils/analytics';
+import { trackBeginCheckout, trackWhatsAppOrderClick } from '../utils/analytics';
 
 export default function CartDrawer({ isOpen, onClose, cartItems, currency, onUpdateQuantity, onRemoveItem, onClearCart }) {
   const [step, setStep] = useState('cart'); // 'cart' | 'checkout' | 'success'
   const [includeGiftCard, setIncludeGiftCard] = useState(true);
-  
-  // Customer details for WhatsApp order notification
+
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -17,7 +16,6 @@ export default function CartDrawer({ isOpen, onClose, cartItems, currency, onUpd
   const [formErrors, setFormErrors] = useState({});
   const [lastOrderUrl, setLastOrderUrl] = useState('');
 
-  // Keyboard accessibility: Close on Escape key & lock body scroll
   useEffect(() => {
     if (!isOpen) return;
 
@@ -47,9 +45,9 @@ export default function CartDrawer({ isOpen, onClose, cartItems, currency, onUpd
   const formattedTotal = currency === "INR" ? `₹${total.toLocaleString('en-IN')}` : `$${total}`;
 
   const handleInputChange = (field, value) => {
-    setFormData(prev => ({ ...prev, [field]: value }));
+    setFormData((prev) => ({ ...prev, [field]: value }));
     if (formErrors[field]) {
-      setFormErrors(prev => ({ ...prev, [field]: null }));
+      setFormErrors((prev) => ({ ...prev, [field]: null }));
     }
   };
 
@@ -67,7 +65,7 @@ export default function CartDrawer({ isOpen, onClose, cartItems, currency, onUpd
   };
 
   const handleProceedToCheckout = () => {
-    trackInitiateCheckout(cartItems, total, currency);
+    trackBeginCheckout(cartItems, total, currency);
     setStep('checkout');
   };
 
@@ -79,7 +77,6 @@ export default function CartDrawer({ isOpen, onClose, cartItems, currency, onUpd
     e.preventDefault();
     if (!validateForm()) return;
 
-    // Generate beautifully formatted luxury WhatsApp receipt message
     const orderItemsSummary = cartItems
       .map((item, i) => {
         const unitPrice = currency === 'INR' ? `₹${item.priceINR}` : `$${item.priceUSD}`;
@@ -114,7 +111,8 @@ ${orderItemsSummary}
     const encodedMsg = encodeURIComponent(messageText);
     const whatsappUrl = `https://wa.me/${STORE_CONFIG.whatsappNumber}?text=${encodedMsg}`;
 
-    trackWhatsAppPurchase(cartItems, total, currency, formData);
+    // Track WhatsApp order initiation ONLY (never false Purchase, zero PII sent)
+    trackWhatsAppOrderClick(cartItems, total, currency);
 
     setLastOrderUrl(whatsappUrl);
     window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
@@ -129,34 +127,32 @@ ${orderItemsSummary}
   };
 
   return (
-    <div className="drawer-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="drawer-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="cart-drawer-title">
       <div className="drawer-panel" onClick={(e) => e.stopPropagation()}>
-        
-        {/* Drawer Header */}
         <div className="drawer-header">
           <div className="drawer-title-block">
             <span className="drawer-pre font-serif">
-              {step === 'checkout' ? 'Direct Order' : step === 'success' ? 'Confirmed' : 'Fresh Mithai'}
+              {step === 'checkout' ? 'Direct Order' : step === 'success' ? 'WhatsApp Ready' : 'Fresh Mithai'}
             </span>
-            <h3 className="drawer-title font-royal">
-              {step === 'checkout' ? 'Delivery Details' : step === 'success' ? 'Order Dispatched' : 'Your Shopping Bag'}
-            </h3>
+            <h2 id="cart-drawer-title" className="drawer-title font-royal">
+              {step === 'checkout' ? 'Delivery Details' : step === 'success' ? 'Order Draft Opened' : 'Your Shopping Bag'}
+            </h2>
           </div>
-          <button className="drawer-close-btn" onClick={onClose} aria-label="Close Bag">
+          <button type="button" className="drawer-close-btn" onClick={onClose} aria-label="Close Shopping Bag">
             <X size={20} />
           </button>
         </div>
 
-        {/* STEP 3: Order Success Overlay */}
         {step === 'success' ? (
           <div className="checkout-success-view">
             <div className="success-crest font-royal">✦ NENSHI FOODS ✦</div>
             <div className="success-icon-wrap">
               <Check size={28} className="success-check" />
             </div>
-            <h4 className="success-heading font-royal">Order Sent via WhatsApp!</h4>
+            <h3 className="success-heading font-royal">Order Opened in WhatsApp</h3>
             <p className="success-message font-serif">
-              Your order message has been generated and sent directly to Nenshi Foods. We will confirm your delivery and share tracking shortly.
+              Please send the pre-filled message in WhatsApp to confirm your order with Nenshi Foods.
+              Our kitchen team will reply with dispatch confirmation.
             </p>
             <div className="success-manifesto">
               <div className="manifesto-row">
@@ -164,12 +160,12 @@ ${orderItemsSummary}
                 <strong>{formData.name || 'Valued Guest'}</strong>
               </div>
               <div className="manifesto-row">
-                <span>Total Settled:</span>
+                <span>Order Total:</span>
                 <strong>{formattedTotal}</strong>
               </div>
               <div className="manifesto-row">
-                <span>Notification:</span>
-                <span>Sent to WhatsApp ({STORE_CONFIG.formattedPhone})</span>
+                <span>WhatsApp Desk:</span>
+                <span>{STORE_CONFIG.formattedPhone}</span>
               </div>
             </div>
 
@@ -186,12 +182,11 @@ ${orderItemsSummary}
               </a>
             )}
 
-            <button className="btn-gold btn-full" onClick={handleFinishCheckout}>
+            <button type="button" className="btn-gold btn-full" onClick={handleFinishCheckout}>
               <span>Continue Shopping</span>
             </button>
           </div>
         ) : step === 'checkout' ? (
-          /* STEP 2: Customer Contact & Delivery Form */
           <div className="drawer-body checkout-form-view">
             <button type="button" className="btn-back-cart" onClick={handleBackToCart}>
               <ArrowLeft size={16} />
@@ -199,7 +194,7 @@ ${orderItemsSummary}
             </button>
 
             <div className="checkout-hero-note font-serif">
-              <span>Orders are received instantly by our kitchen team via WhatsApp. No online prepayment required.</span>
+              <span>Orders are received directly by our kitchen team via WhatsApp. No online prepayment required.</span>
             </div>
 
             <form onSubmit={handleSendWhatsAppOrder} className="checkout-form">
@@ -239,7 +234,7 @@ ${orderItemsSummary}
               <div className="checkout-field">
                 <label className="checkout-label font-serif" htmlFor="cust-address">
                   <MapPin size={14} />
-                  <span>Delivery Address & City *</span>
+                  <span>Delivery Address &amp; City *</span>
                 </label>
                 <textarea
                   id="cust-address"
@@ -287,17 +282,16 @@ ${orderItemsSummary}
             </form>
           </div>
         ) : (
-          /* STEP 1: Normal Cart Items View */
           <>
             <div className="drawer-body">
               {cartItems.length === 0 ? (
                 <div className="drawer-empty-state">
                   <div className="empty-star font-royal">✦</div>
-                  <h4 className="empty-title font-royal">Your Bag Is Empty</h4>
+                  <h3 className="empty-title font-royal">Your Bag Is Empty</h3>
                   <p className="empty-desc font-serif">
-                    Explore our signature Kaju Katli, Milk Cake, Mathura Peda, and festive gift boxes.
+                    Explore our signature Kaju Katli, Milk Cake, Mawa Peda, Besan Laddoo, and luxury gift boxes.
                   </p>
-                  <button className="btn-outline-gold" onClick={onClose}>
+                  <button type="button" className="btn-outline-gold" onClick={onClose}>
                     <span>Explore Sweets</span>
                   </button>
                 </div>
@@ -306,18 +300,19 @@ ${orderItemsSummary}
                   {cartItems.map((item) => {
                     const unitPrice = currency === "INR" ? item.priceINR : item.priceUSD;
                     const itemTotal = unitPrice * item.quantity;
-                    const formattedItemTotal = currency === "INR" 
-                      ? `₹${itemTotal.toLocaleString('en-IN')}` 
-                      : `$${itemTotal}`;
+                    const formattedItemTotal =
+                      currency === "INR"
+                        ? `₹${itemTotal.toLocaleString('en-IN')}`
+                        : `$${itemTotal}`;
 
                     return (
                       <div key={item.id} className="drawer-item-row">
-                        <img src={item.image} alt={item.name} className="drawer-item-thumb" />
-                        
+                        <img src={item.image} alt={item.name} width="76" height="76" className="drawer-item-thumb" />
+
                         <div className="drawer-item-info">
-                          <h4 className="drawer-item-title font-royal">{item.name}</h4>
+                          <h3 className="drawer-item-title font-royal">{item.name}</h3>
                           <span className="drawer-item-weight">{item.weight}</span>
-                          
+
                           {item.customDetails && (
                             <div className="drawer-custom-tags">
                               <span>Ribbon: {item.customDetails.ribbon}</span>
@@ -327,18 +322,20 @@ ${orderItemsSummary}
 
                           <div className="drawer-item-qty-row">
                             <div className="quantity-stepper small-stepper">
-                              <button 
-                                className="step-btn" 
+                              <button
+                                type="button"
+                                className="step-btn"
                                 onClick={() => onUpdateQuantity(item.id, Math.max(1, item.quantity - 1))}
-                                aria-label="Decrease"
+                                aria-label={`Decrease quantity of ${item.name}`}
                               >
                                 <Minus size={12} />
                               </button>
                               <span className="qty-number font-royal">{item.quantity}</span>
-                              <button 
-                                className="step-btn" 
+                              <button
+                                type="button"
+                                className="step-btn"
                                 onClick={() => onUpdateQuantity(item.id, item.quantity + 1)}
-                                aria-label="Increase"
+                                aria-label={`Increase quantity of ${item.name}`}
                               >
                                 <Plus size={12} />
                               </button>
@@ -348,10 +345,11 @@ ${orderItemsSummary}
                           </div>
                         </div>
 
-                        <button 
-                          className="drawer-remove-btn" 
+                        <button
+                          type="button"
+                          className="drawer-remove-btn"
                           onClick={() => onRemoveItem(item.id)}
-                          aria-label="Remove item"
+                          aria-label={`Remove ${item.name} from bag`}
                         >
                           <Trash2 size={15} />
                         </button>
@@ -359,17 +357,16 @@ ${orderItemsSummary}
                     );
                   })}
 
-                  {/* Complimentary Gift Note Card Option */}
                   <div className="gift-card-toggle-block">
                     <label className="checkbox-container">
-                      <input 
-                        type="checkbox" 
-                        checked={includeGiftCard} 
-                        onChange={() => setIncludeGiftCard(!includeGiftCard)} 
+                      <input
+                        type="checkbox"
+                        checked={includeGiftCard}
+                        onChange={() => setIncludeGiftCard(!includeGiftCard)}
                       />
                       <span className="checkbox-custom" />
                       <span className="checkbox-label font-serif">
-                        Include complimentary gift note & ribbon
+                        Include complimentary gift note &amp; ribbon
                       </span>
                     </label>
                   </div>
@@ -377,7 +374,6 @@ ${orderItemsSummary}
               )}
             </div>
 
-            {/* Drawer Footer */}
             {cartItems.length > 0 && (
               <div className="drawer-footer">
                 <div className="shipping-badge font-serif">
@@ -390,7 +386,7 @@ ${orderItemsSummary}
                   <span className="subtotal-amount font-royal">{formattedTotal}</span>
                 </div>
 
-                <button className="btn-gold btn-full" onClick={handleProceedToCheckout}>
+                <button type="button" className="btn-gold btn-full" onClick={handleProceedToCheckout}>
                   <span>Proceed to Order</span>
                   <ArrowRight size={16} />
                 </button>
@@ -398,7 +394,6 @@ ${orderItemsSummary}
             )}
           </>
         )}
-
       </div>
     </div>
   );

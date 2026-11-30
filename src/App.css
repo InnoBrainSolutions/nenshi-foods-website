@@ -21,10 +21,7 @@
 /* 6. Traditional Craftsmanship & Halwai Heritage */
 @import './styles/craftsmanship.css';
 
-/* 7. Bespoke Gifting Concierge */
-@import './styles/gifting.css';
-
-/* 8. Purity Promise & Quality Badges */
+/* 7. Purity Promise & Quality Badges */
 @import './styles/purity.css';
 
 /* 9. Tasting Notes & Sensory Product Modal */
@@ -36,7 +33,10 @@
 /* 11. Hallmark Brand Footer */
 @import './styles/footer.css';
 
-/* 12. Global Responsive Viewports & Mobile Breakpoints */
+/* 12. Dedicated SEO Category, Product, Gift Box, Legal & 404 Pages */
+@import './styles/pages.css';
+
+/* 13. Global Responsive Viewports & Mobile Breakpoints */
 @import './styles/responsive.css';
 
 /* Floating WhatsApp Quick Contact Button */

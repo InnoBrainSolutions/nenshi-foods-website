@@ -1,32 +1,23 @@
 import React, { useState } from 'react';
-import { CONFECTIONS } from '../data/products';
-import { Eye, Plus, Check } from 'lucide-react';
+import { SIGNATURE_MITHAI, getCartItemPayload } from '../data/products';
+import { Eye, Plus, Check, ArrowRight } from 'lucide-react';
+import { Link } from '../router';
 
 export default function Collection({ currency, onSelectProduct, onAddToCart }) {
   const [addedId, setAddedId] = useState(null);
   const [cardViews, setCardViews] = useState({});
   const [cardSizes, setCardSizes] = useState({});
 
-  // Focus strictly on the 4 Crown Jewel masterworks for an uncluttered gallery experience
-  const premierItems = CONFECTIONS.slice(0, 4);
+  const premierItems = SIGNATURE_MITHAI;
 
   const handleAdd = (product, e) => {
     e.stopPropagation();
     const activeSizeKey = cardSizes[product.id] || '250g';
-    const sizeObj = product.sizes?.find(s => s.size === activeSizeKey);
-    const pINR = sizeObj ? sizeObj.priceINR : (activeSizeKey === '500g' && product.price500INR ? product.price500INR : product.priceINR);
-    const pUSD = sizeObj ? sizeObj.priceUSD : (activeSizeKey === '500g' && product.price500USD ? product.price500USD : product.priceUSD);
     const isBox = cardViews[product.id] === 'box';
 
-    onAddToCart({
-      ...product,
-      id: `${product.id}-${activeSizeKey}`,
-      name: `${product.name} (${activeSizeKey} Box)`,
-      weight: sizeObj?.weight || `${activeSizeKey} Box`,
-      priceINR: pINR,
-      priceUSD: pUSD,
-      image: isBox && product.packagingImage ? product.packagingImage : product.image
-    });
+    onAddToCart(
+      getCartItemPayload(product, activeSizeKey, { usePackagingImage: isBox })
+    );
     setAddedId(product.id);
     setTimeout(() => setAddedId(null), 1600);
   };
@@ -54,8 +45,6 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
   return (
     <section id="collection" className="collection-section">
       <div className="container">
-        
-        {/* Clean Editorial Section Header with Scroll Reveal */}
         <div className="clean-section-header text-center reveal-on-scroll">
           <span className="clean-section-eyebrow">OUR SWEETS</span>
           <h2 className="clean-section-title font-royal">Signature Mithai</h2>
@@ -64,62 +53,69 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
           </p>
         </div>
 
-        {/* Spacious Product Grid with Staggered Scroll Reveal */}
         <div className="collection-grid reveal-stagger">
           {premierItems.map((product, idx) => {
             const activeSizeKey = cardSizes[product.id] || '250g';
-            const sizeObj = product.sizes?.find(s => s.size === activeSizeKey);
-            const currentPriceINR = sizeObj ? sizeObj.priceINR : (activeSizeKey === '500g' && product.price500INR ? product.price500INR : product.priceINR);
-            const currentPriceUSD = sizeObj ? sizeObj.priceUSD : (activeSizeKey === '500g' && product.price500USD ? product.price500USD : product.priceUSD);
-            const price = currency === "INR" 
-              ? `₹${currentPriceINR.toLocaleString('en-IN')}` 
-              : `$${currentPriceUSD}`;
+            const sizeObj = product.sizes?.find((s) => s.size === activeSizeKey);
+            const currentPriceINR = sizeObj ? sizeObj.priceINR : product.priceINR;
+            const currentPriceUSD = sizeObj ? sizeObj.priceUSD : product.priceUSD;
+            const price =
+              currency === "INR"
+                ? `₹${currentPriceINR.toLocaleString('en-IN')}`
+                : `$${currentPriceUSD}`;
 
             const isBoxView = cardViews[product.id] === 'box';
-            const displayImage = isBoxView && product.packagingImage ? product.packagingImage : product.image;
+            const displaySrc = isBoxView && product.packagingImage
+              ? (product.packagingMobileImage || product.packagingImage)
+              : (product.mobileImage || product.image);
+            const displaySrcSet = isBoxView && product.packagingImage
+              ? `${product.packagingMobileImage} 640w, ${product.packagingImage} ${product.packagingWidth}w`
+              : `${product.mobileImage} 560w, ${product.image} ${product.imageWidth}w`;
+            const displayAlt = isBoxView && product.boxAltText ? product.boxAltText : product.altText;
 
             return (
-              <article 
+              <article
                 key={product.id}
                 className={`product-card ${idx === 0 ? 'product-card-spotlight' : ''}`}
-                style={{ 
+                style={{
                   transform: `perspective(800px) rotateX(var(--card-rot-x, 0deg)) rotateY(var(--card-rot-y, 0deg))`
                 }}
-                onMouseMove={(e) => handleCardMouseMove(e, product.id)}
+                onMouseMove={handleCardMouseMove}
                 onMouseLeave={handleCardMouseLeave}
-                onClick={() => onSelectProduct(product)}
+                onClick={() => onSelectProduct(product, activeSizeKey)}
               >
-                {/* Product Image Frame */}
                 <div className="product-image-container">
-                  <img 
-                    src={displayImage} 
-                    alt={product.name}
+                  <img
+                    src={displaySrc}
+                    srcSet={displaySrcSet}
+                    sizes="(max-width: 767px) 92vw, 320px"
+                    width={isBoxView ? product.packagingWidth : product.imageWidth}
+                    height={isBoxView ? product.packagingHeight : product.imageHeight}
+                    alt={displayAlt}
                     className={`product-image ${isBoxView ? 'product-image-box' : ''}`}
                     style={{
                       transform: `translate3d(var(--card-img-x, 0px), var(--card-img-y, 0px), 0) scale(var(--card-img-scale, 1))`
                     }}
                     loading="lazy"
+                    decoding="async"
                   />
-                  
-                  {/* Badge */}
+
                   {product.badge && (
                     <div className="product-badge font-royal">
                       <span>{isBoxView ? 'Official Gift Box' : product.badge}</span>
                     </div>
                   )}
 
-                  {/* Veg mark */}
                   <div className="product-veg-mark">
-                    <span className="veg-stamp" aria-label="100% Pure Vegetarian" />
+                    <span className="veg-stamp" role="img" aria-label="100% Pure Vegetarian" />
                   </div>
 
-                  {/* Card View Switcher Pill: Sweet vs Box */}
                   {product.packagingImage && (
                     <div className="card-view-toggle" onClick={(e) => e.stopPropagation()}>
                       <button
                         type="button"
                         className={`card-view-btn ${!isBoxView ? 'active' : ''}`}
-                        onClick={() => setCardViews(prev => ({ ...prev, [product.id]: 'sweet' }))}
+                        onClick={() => setCardViews((prev) => ({ ...prev, [product.id]: 'sweet' }))}
                         title="View Fresh Sweet"
                       >
                         Sweet
@@ -127,7 +123,7 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
                       <button
                         type="button"
                         className={`card-view-btn ${isBoxView ? 'active' : ''}`}
-                        onClick={() => setCardViews(prev => ({ ...prev, [product.id]: 'box' }))}
+                        onClick={() => setCardViews((prev) => ({ ...prev, [product.id]: 'box' }))}
                         title="View Box Packaging"
                       >
                         Box
@@ -135,33 +131,39 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
                     </div>
                   )}
 
-                  {/* Quick inspect overlay button */}
                   <div className="image-hover-action">
-                    <button 
+                    <button
+                      type="button"
                       className="inspect-btn font-sans"
                       data-magnetic
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectProduct(product);
+                        onSelectProduct(product, activeSizeKey);
                       }}
                     >
-                      <Eye size={15} />
+                      <Eye size={15} aria-hidden="true" />
                       <span>Quick View</span>
                     </button>
                   </div>
                 </div>
 
-                {/* Product Information */}
                 <div className="product-details">
                   <div className="product-meta-row">
                     <span className="product-hindi font-serif">{product.titleHindi}</span>
-                    <span className="product-weight">{sizeObj?.weight || (activeSizeKey + " Box")}</span>
+                    <span className="product-weight">{sizeObj?.weight || `${activeSizeKey} Box`}</span>
                   </div>
 
-                  <h3 className="product-name font-royal">{product.name}</h3>
+                  <h3 className="product-name font-royal">
+                    <Link
+                      to={product.url}
+                      className="product-title-link"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {product.name}
+                    </Link>
+                  </h3>
                   <p className="product-desc font-serif">{product.tagline || product.description}</p>
 
-                  {/* Size Selector for 250g / 500g */}
                   {product.sizes && (
                     <div className="product-size-row" onClick={(e) => e.stopPropagation()}>
                       <span className="size-row-label">Box Size:</span>
@@ -173,7 +175,7 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
                               key={s.size}
                               type="button"
                               className={`size-mini-chip ${activeSizeKey === s.size ? 'active' : ''}`}
-                              onClick={() => setCardSizes(prev => ({ ...prev, [product.id]: s.size }))}
+                              onClick={() => setCardSizes((prev) => ({ ...prev, [product.id]: s.size }))}
                             >
                               <span>{s.size}</span>
                               <span className="mini-chip-price">{sPrice}</span>
@@ -191,19 +193,20 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
                     </div>
 
                     <button
+                      type="button"
                       className={`btn-acquire ${addedId === product.id ? 'btn-acquired' : ''}`}
                       data-magnetic
                       onClick={(e) => handleAdd(product, e)}
-                      aria-label={`Add ${product.name} to bag`}
+                      aria-label={`Add ${product.name} ${activeSizeKey} box to bag`}
                     >
                       {addedId === product.id ? (
                         <>
-                          <Check size={16} />
+                          <Check size={16} aria-hidden="true" />
                           <span>Added to Bag</span>
                         </>
                       ) : (
                         <>
-                          <Plus size={16} />
+                          <Plus size={16} aria-hidden="true" />
                           <span>Add to Bag</span>
                         </>
                       )}
@@ -215,6 +218,16 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
           })}
         </div>
 
+        <div className="text-center" style={{ marginTop: '2.75rem', display: 'flex', justifyContent: 'center', flexWrap: 'wrap', gap: '1rem' }}>
+          <Link to="/mithai/" className="btn-outline-gold">
+            <span>Compare All Signature Mithai</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+          <Link to="/gift-boxes/" className="btn-gold">
+            <span>Explore Luxury Gift Boxes</span>
+            <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </section>
   );

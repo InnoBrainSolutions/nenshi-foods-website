@@ -8,3 +8,5 @@ skills-lock.json
 README.md
 .DS_Store
 *.log
+handover
+dist-ssr

@@ -1,4 +1,5 @@
 {
+  "trailingSlash": true,
   "headers": [
     {
       "source": "/(assets|images)/(.*)",
@@ -28,7 +29,7 @@
       ]
     },
     {
-      "source": "/",
+      "source": "/((?!assets/|images/|favicon\\.svg|icons\\.svg|site\\.webmanifest|robots\\.txt|sitemap\\.xml).*)",
       "headers": [
         {
           "key": "Cache-Control",
@@ -77,8 +78,5 @@
         }
       ]
     }
-  ],
-  "rewrites": [
-    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

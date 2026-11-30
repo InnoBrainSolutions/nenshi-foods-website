@@ -1,11 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { X, Plus, Minus, Check } from 'lucide-react';
+import { X, Plus, Minus, Check, ArrowRight } from 'lucide-react';
+import { getCartItemPayload } from '../data/products';
+import { trackViewItem } from '../utils/analytics';
+import { Link } from '../router';
 
-export default function ProductModal({ product, currency, onClose, onAddToCart }) {
+export default function ProductModal({ product, initialSize = '250g', currency, onClose, onAddToCart }) {
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
-  const [activeView, setActiveView] = useState('sweet'); // 'sweet' | 'box'
-  const [selectedSize, setSelectedSize] = useState('250g'); // '250g' | '500g'
+  const [activeView, setActiveView] = useState('sweet');
+  const [selectedSize, setSelectedSize] = useState(initialSize || '250g');
 
   useEffect(() => {
     if (!product) return;
@@ -28,58 +31,63 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
 
   if (!product) return null;
 
-  const activeSize = product.sizes?.find(s => s.size === selectedSize) || product.sizes?.[0];
-  const unitPrice = activeSize 
+  const activeSize = product.sizes?.find((s) => s.size === selectedSize) || product.sizes?.[0];
+  const unitPrice = activeSize
     ? (currency === "INR" ? activeSize.priceINR : activeSize.priceUSD)
     : (currency === "INR" ? product.priceINR : product.priceUSD);
   const totalPrice = unitPrice * quantity;
   const formattedPrice = currency === "INR" ? `₹${totalPrice.toLocaleString('en-IN')}` : `$${totalPrice}`;
 
+  const isBox = activeView === 'box' && Boolean(product.packagingImage);
+  const currentDisplayImage = isBox ? product.packagingImage : product.image;
+  const currentAlt = isBox && product.boxAltText ? product.boxAltText : (product.altText || product.name);
+
+  const handleSizeChange = (size) => {
+    setSelectedSize(size);
+    trackViewItem(product, size, currency);
+  };
+
   const handleAdd = () => {
-    onAddToCart({
-      ...product,
-      id: `${product.id}-${selectedSize}`,
-      name: `${product.name} (${selectedSize} Box)`,
-      weight: activeSize?.weight || `${selectedSize} Box`,
-      priceINR: activeSize ? activeSize.priceINR : product.priceINR,
-      priceUSD: activeSize ? activeSize.priceUSD : product.priceUSD,
-      image: currentDisplayImage
-    }, quantity);
+    onAddToCart(
+      getCartItemPayload(product, activeSize ? activeSize.size : null, {
+        usePackagingImage: isBox
+      }),
+      quantity
+    );
     setAdded(true);
     setTimeout(() => {
       setAdded(false);
       onClose();
-    }, 1200);
+    }, 1000);
   };
 
-  const currentDisplayImage = activeView === 'box' && product.packagingImage ? product.packagingImage : product.image;
-
   return (
-    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true">
+    <div className="modal-backdrop" onClick={onClose} role="dialog" aria-modal="true" aria-labelledby="modal-product-title">
       <div className="modal-container" onClick={(e) => e.stopPropagation()}>
-        
-        {/* Close Button */}
-        <button className="modal-close-btn" onClick={onClose} aria-label="Close detail modal">
+        <button type="button" className="modal-close-btn" onClick={onClose} aria-label="Close product detail modal">
           <X size={20} />
         </button>
 
         <div className="modal-inner-grid">
-          
-          {/* Left Column: Product Visual */}
           <div className="modal-visual-pane">
             <div className="modal-image-wrapper">
-              <img src={currentDisplayImage} alt={product.name} className="modal-image" />
+              <img
+                src={currentDisplayImage}
+                alt={currentAlt}
+                width={isBox ? product.packagingWidth : product.imageWidth}
+                height={isBox ? product.packagingHeight : product.imageHeight}
+                className="modal-image"
+              />
               {product.badge && (
                 <div className="modal-badge font-royal">
-                  <span>{activeView === 'box' ? 'Official Gift Box' : product.badge}</span>
+                  <span>{isBox ? 'Official Gift Box' : product.badge}</span>
                 </div>
               )}
             </div>
 
-            {/* Packaging / Sweet View Switcher if Box Image exists */}
             {product.packagingImage && (
               <div className="modal-view-switcher">
-                <button 
+                <button
                   type="button"
                   className={`modal-switch-btn ${activeView === 'sweet' ? 'active' : ''}`}
                   onClick={() => setActiveView('sweet')}
@@ -87,7 +95,7 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
                 >
                   Fresh Mithai
                 </button>
-                <button 
+                <button
                   type="button"
                   className={`modal-switch-btn ${activeView === 'box' ? 'active' : ''}`}
                   onClick={() => setActiveView('box')}
@@ -104,16 +112,13 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
             </div>
           </div>
 
-          {/* Right Column: Tasting Notes & Confection Anatomy */}
           <div className="modal-content-pane">
-            
             <div className="modal-header">
               <span className="modal-hindi font-serif">{product.titleHindi}</span>
-              <h2 className="modal-title font-royal">{product.name}</h2>
+              <h2 id="modal-product-title" className="modal-title font-royal">{product.name}</h2>
               <span className="modal-weight">{activeSize ? activeSize.weight : product.weight}</span>
             </div>
 
-            {/* Size Selector: 250g & 500g */}
             {product.sizes && (
               <div className="modal-size-picker">
                 <span className="size-picker-label font-royal">Select Box Size:</span>
@@ -126,7 +131,7 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
                         key={s.size}
                         type="button"
                         className={`size-picker-chip ${isSelected ? 'active' : ''}`}
-                        onClick={() => setSelectedSize(s.size)}
+                        onClick={() => handleSizeChange(s.size)}
                         data-magnetic
                       >
                         <span className="size-chip-weight font-royal">{s.size} Box</span>
@@ -140,7 +145,6 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
 
             <p className="modal-description font-serif">{product.description}</p>
 
-            {/* Tasting Notes */}
             {product.tastingNotes && (
               <div className="modal-tasting-grid">
                 <div className="tasting-item">
@@ -162,15 +166,13 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
               </div>
             )}
 
-            {/* Ingredients & Dietary */}
             <div className="modal-ingredients-block">
-              <h4 className="block-label font-royal">KEY INGREDIENTS</h4>
+              <h3 className="block-label font-royal">KEY INGREDIENTS</h3>
               <p className="ingredients-list font-serif">
                 {product.ingredients?.join(' · ') || "Goan Cashews, Cane Sugar, Pure Cow Ghee, Silver Leaf."}
               </p>
             </div>
 
-            {/* Shelf Life Note */}
             {product.shelfLife && (
               <div className="modal-shelflife">
                 <span className="shelflife-label">Shelf Life:</span>
@@ -178,19 +180,20 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
               </div>
             )}
 
-            {/* Purchase Row */}
             <div className="modal-action-row">
               <div className="quantity-stepper">
-                <button 
-                  className="step-btn" 
+                <button
+                  type="button"
+                  className="step-btn"
                   onClick={() => setQuantity(Math.max(1, quantity - 1))}
                   aria-label="Decrease quantity"
                 >
                   <Minus size={14} />
                 </button>
                 <span className="qty-number font-royal">{quantity}</span>
-                <button 
-                  className="step-btn" 
+                <button
+                  type="button"
+                  className="step-btn"
                   onClick={() => setQuantity(quantity + 1)}
                   aria-label="Increase quantity"
                 >
@@ -198,27 +201,32 @@ export default function ProductModal({ product, currency, onClose, onAddToCart }
                 </button>
               </div>
 
-              <button 
+              <button
+                type="button"
                 className={`btn-gold modal-add-btn ${added ? 'btn-acquired' : ''}`}
                 onClick={handleAdd}
               >
                 {added ? (
                   <>
-                    <Check size={16} />
+                    <Check size={16} aria-hidden="true" />
                     <span>Added to Bag</span>
                   </>
                 ) : (
-                  <>
-                    <span>Add to Bag · {formattedPrice}</span>
-                  </>
+                  <span>Add to Bag · {formattedPrice}</span>
                 )}
               </button>
             </div>
 
+            {product.url && !product.url.includes('#') && (
+              <div style={{ marginTop: '0.85rem' }}>
+                <Link to={product.url} className="card-detail-link" onClick={onClose}>
+                  <span>Open Full {product.name} Page</span>
+                  <ArrowRight size={14} aria-hidden="true" />
+                </Link>
+              </div>
+            )}
           </div>
-
         </div>
-
       </div>
     </div>
   );
