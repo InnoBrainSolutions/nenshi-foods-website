@@ -11,7 +11,7 @@
       ]
     },
     {
-      "source": "/(favicon\\.svg|icons\\.svg|site\\.webmanifest)",
+      "source": "/(favicon\\.svg|favicon\\.ico|favicon-48x48\\.png|apple-touch-icon\\.png|icons\\.svg|site\\.webmanifest)",
       "headers": [
         {
           "key": "Cache-Control",
