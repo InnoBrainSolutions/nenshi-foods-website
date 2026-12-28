@@ -275,10 +275,10 @@ export function getRouteSEO(pathname) {
       canonical: absoluteUrl("/gift-boxes/"),
       robots: "index, follow",
       ogType: "website",
-      ogImage: absoluteUrl("/images/ref1.webp"),
+      ogImage: absoluteUrl(GIFT_BOXES[0].image),
       preloadImage: {
-        href: "/images/ref1-640.webp",
-        srcSet: "/images/ref1-640.webp 640w, /images/ref1.webp 2048w",
+        href: GIFT_BOXES[0].mobileImage,
+        srcSet: `${GIFT_BOXES[0].mobileImage} ${GIFT_BOXES[0].mobileImageWidth}w, ${GIFT_BOXES[0].image} ${GIFT_BOXES[0].imageWidth}w`,
         sizes: "(max-width: 767px) 92vw, 480px"
       },
       jsonLd: {

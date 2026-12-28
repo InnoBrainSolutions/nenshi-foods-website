@@ -83,6 +83,7 @@ export default function ProductModal({ product, initialSize = '250g', currency, 
                   <span>{isBox ? 'Official Gift Box' : product.badge}</span>
                 </div>
               )}
+              {product.imageNote && <span className="image-note">{product.imageNote}</span>}
             </div>
 
             {product.packagingImage && (
