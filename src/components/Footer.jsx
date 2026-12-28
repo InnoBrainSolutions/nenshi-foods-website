@@ -217,6 +217,8 @@ export default function Footer() {
             <span aria-hidden="true">·</span>
             <Link to="/gift-boxes/">Gift Boxes</Link>
             <span aria-hidden="true">·</span>
+            <Link to="/blog/">Blog</Link>
+            <span aria-hidden="true">·</span>
             <Link to="/privacy-terms/">Privacy &amp; Terms</Link>
           </div>
         </div>

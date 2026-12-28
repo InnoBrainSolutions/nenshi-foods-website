@@ -85,7 +85,9 @@ function buildSitemapXml(routes) {
             ? '0.9'
             : route.startsWith('/mithai/')
               ? '0.8'
-              : '0.3';
+              : route.startsWith('/blog/')
+                ? '0.6'
+                : '0.3';
       const changefreq = route === '/privacy-terms/' ? 'yearly' : 'weekly';
       return `  <url>
     <loc>https://www.nenshifoods.in${route}</loc>

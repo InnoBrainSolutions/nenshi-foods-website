@@ -68,6 +68,12 @@ export default function Header({ cartCount, onOpenCart, currency, onToggleCurren
             >
               Gift Boxes
             </Link>
+            <Link
+              to="/blog/"
+              className={`nav-item ${currentPath.startsWith('/blog/') ? 'nav-item-active' : ''}`}
+            >
+              Blog
+            </Link>
           </div>
 
           {/* Center Brand Crest — accessible name matches visible text */}
@@ -120,6 +126,7 @@ export default function Header({ cartCount, onOpenCart, currency, onToggleCurren
             <Link to="/" onClick={() => setMobileMenuOpen(false)}>Home</Link>
             <Link to="/mithai/" onClick={() => setMobileMenuOpen(false)}>Signature Mithai</Link>
             <Link to="/gift-boxes/" onClick={() => setMobileMenuOpen(false)}>Gift Boxes</Link>
+            <Link to="/blog/" onClick={() => setMobileMenuOpen(false)}>Blog</Link>
             <Link to="/#crafts" onClick={() => setMobileMenuOpen(false)}>How We Make It</Link>
             <Link to="/#purity" onClick={() => setMobileMenuOpen(false)}>Our Purity Promise</Link>
             <div className="mobile-drawer-footer">

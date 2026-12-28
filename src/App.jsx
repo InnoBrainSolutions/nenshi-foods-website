@@ -14,6 +14,8 @@ import MithaiCategoryPage from './pages/MithaiCategoryPage';
 import ProductDetailPage from './pages/ProductDetailPage';
 import GiftBoxesPage from './pages/GiftBoxesPage';
 import PrivacyTermsPage from './pages/PrivacyTermsPage';
+import BlogIndexPage from './pages/BlogIndexPage';
+import BlogPostPage from './pages/BlogPostPage';
 import NotFoundPage from './pages/NotFoundPage';
 import { useScrollReveal } from './hooks/useScrollReveal';
 import { matchRoute, normalizePath } from './utils/routing';
@@ -255,6 +257,10 @@ export default function App({ initialPath = null }) {
         )}
 
         {route.type === 'privacy-terms' && <PrivacyTermsPage />}
+
+        {route.type === 'blog-index' && <BlogIndexPage />}
+
+        {route.type === 'blog-post' && <BlogPostPage post={route.post} />}
 
         {route.type === 'not-found' && <NotFoundPage />}
       </main>

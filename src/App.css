@@ -36,7 +36,10 @@
 /* 12. Dedicated SEO Category, Product, Gift Box, Legal & 404 Pages */
 @import './styles/pages.css';
 
-/* 13. Global Responsive Viewports & Mobile Breakpoints */
+/* 13. Blog Listing & Articles */
+@import './styles/blog.css';
+
+/* 14. Global Responsive Viewports & Mobile Breakpoints */
 @import './styles/responsive.css';
 
 /* Floating WhatsApp Quick Contact Button */

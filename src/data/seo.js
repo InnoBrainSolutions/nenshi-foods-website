@@ -5,6 +5,7 @@
 
 import { STORE_CONFIG } from '../config/store';
 import { SIGNATURE_MITHAI, GIFT_BOXES, getSignatureProductBySlug } from './products';
+import { BLOG_POSTS, getBlogPostBySlug } from './blog';
 
 export const SITE_URL = STORE_CONFIG.siteUrl; // https://www.nenshifoods.in
 
@@ -16,6 +17,8 @@ export const INDEXABLE_ROUTES = [
   "/mithai/mawa-peda/",
   "/mithai/besan-laddoo/",
   "/gift-boxes/",
+  "/blog/",
+  ...BLOG_POSTS.map((post) => post.url),
   "/privacy-terms/"
 ];
 
@@ -343,7 +346,93 @@ export function getRouteSEO(pathname) {
     };
   }
 
-  // 6. Genuine 404 Not Found Page
+  // 6. Blog Listing Page
+  if (normalized === "/blog/") {
+    return {
+      route: "/blog/",
+      title: "Blog · Traditional Indian Mithai Guides | Nenshi Foods",
+      description:
+        "Read the Nenshi Foods blog for guides to traditional Indian sweets, real ingredients, slow-made craft and how to choose the right mithai box.",
+      canonical: absoluteUrl("/blog/"),
+      robots: "index, follow",
+      ogType: "website",
+      ogImage: absoluteUrl(BLOG_POSTS[0].image.src),
+      jsonLd: {
+        "@context": "https://schema.org",
+        "@graph": [
+          buildOrganizationNode(),
+          {
+            "@type": "Blog",
+            "@id": `${SITE_URL}/blog/#blog`,
+            url: absoluteUrl("/blog/"),
+            name: "The Nenshi Foods Blog",
+            publisher: { "@id": `${SITE_URL}/#organization` },
+            blogPost: BLOG_POSTS.map((post) => ({
+              "@type": "BlogPosting",
+              "@id": `${absoluteUrl(post.url)}#article`,
+              headline: post.title,
+              url: absoluteUrl(post.url)
+            }))
+          },
+          buildBreadcrumbList([
+            { name: "Home", path: "/" },
+            { name: "Blog", path: "/blog/" }
+          ])
+        ]
+      }
+    };
+  }
+
+  // 7. Blog Articles
+  if (normalized.startsWith("/blog/")) {
+    const post = getBlogPostBySlug(normalized.replace(/^\/blog\/|\/$/g, ""));
+    if (post) {
+      const images = post.image
+        ? [post.image.src]
+        : SIGNATURE_MITHAI.map((product) => product.image);
+      return {
+        route: post.url,
+        title: `${post.title} | Nenshi Foods`,
+        description: post.metaDescription,
+        canonical: absoluteUrl(post.url),
+        robots: "index, follow",
+        ogType: "article",
+        ogImage: absoluteUrl(images[0]),
+        preloadImage: post.image
+          ? {
+              href: post.image.mobileSrc,
+              srcSet: `${post.image.mobileSrc} 800w, ${post.image.src} ${post.image.width}w`,
+              sizes: "(max-width: 860px) 92vw, 780px"
+            }
+          : undefined,
+        jsonLd: {
+          "@context": "https://schema.org",
+          "@graph": [
+            buildOrganizationNode(),
+            {
+              "@type": "BlogPosting",
+              "@id": `${absoluteUrl(post.url)}#article`,
+              headline: post.title,
+              description: post.metaDescription,
+              image: images.map(absoluteUrl),
+              url: absoluteUrl(post.url),
+              mainEntityOfPage: absoluteUrl(post.url),
+              inLanguage: "en-IN",
+              author: { "@id": `${SITE_URL}/#organization` },
+              publisher: { "@id": `${SITE_URL}/#organization` }
+            },
+            buildBreadcrumbList([
+              { name: "Home", path: "/" },
+              { name: "Blog", path: "/blog/" },
+              { name: post.title, path: post.url }
+            ])
+          ]
+        }
+      };
+    }
+  }
+
+  // 8. Genuine 404 Not Found Page
   return {
     route: "/404",
     isNotFound: true,

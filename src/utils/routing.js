@@ -1,4 +1,5 @@
 import { getSignatureProductBySlug } from '../data/products';
+import { getBlogPostBySlug } from '../data/blog';
 
 export function normalizePath(rawPath = '/') {
   const pathOnly = String(rawPath || '/').split('?')[0].split('#')[0];
@@ -13,12 +14,20 @@ export function matchRoute(rawPath = '/') {
   if (path === '/mithai/') return { type: 'mithai-category', path: '/mithai/' };
   if (path === '/gift-boxes/') return { type: 'gift-boxes', path: '/gift-boxes/' };
   if (path === '/privacy-terms/') return { type: 'privacy-terms', path: '/privacy-terms/' };
+  if (path === '/blog/') return { type: 'blog-index', path: '/blog/' };
 
   if (path.startsWith('/mithai/')) {
     const slug = path.replace(/^\/mithai\/|\/$/g, '');
     const product = getSignatureProductBySlug(slug);
     if (product) {
       return { type: 'product-detail', path: product.url, product };
+    }
+  }
+
+  if (path.startsWith('/blog/')) {
+    const post = getBlogPostBySlug(path.replace(/^\/blog\/|\/$/g, ''));
+    if (post) {
+      return { type: 'blog-post', path: post.url, post };
     }
   }
 
