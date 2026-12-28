@@ -802,7 +802,8 @@
 }
 
 /* Responsive Adaptations */
-@media (max-width: 900px) {
+/* Below this width the badges need the corners to stay clear of the headline */
+@media (max-width: 1099px) {
   .desserto-chef-badge {
     top: 1rem;
     right: 1rem;
@@ -813,7 +814,9 @@
     top: 1rem;
     left: 1rem;
   }
+}
 
+@media (max-width: 900px) {
   .desserto-headline {
     font-size: 2.2rem;
   }

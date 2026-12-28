@@ -131,15 +131,16 @@
     min-height: calc(100svh - 75px);
     height: auto;
     justify-content: flex-start;
-    padding: 1.5rem 1rem 2.25rem;
+    /* Top space clears the floating step counter and chef badge */
+    padding: 4.25rem 1rem 2.25rem;
   }
 
   .desserto-arch-svg {
     transform: scale(1.42);
   }
 
-  /* The full arch has room on desktop; on phones its moon competes with the headline. */
-  .desserto-arch-moon,
+  /* The full arch has room on desktop; on phones its crest competes with the headline. */
+  .desserto-crest-crown,
   .desserto-scroll-hint {
     display: none;
   }
@@ -752,6 +753,11 @@
 }
 
 @media (min-width: 768px) and (max-width: 959px) {
+  /* Keeps the headline below the chef badge on short screens, e.g. a phone held sideways */
+  .desserto-sticky-stage {
+    padding-top: 2.75rem;
+  }
+
   .mobile-bag-btn {
     display: inline-flex;
   }
@@ -798,10 +804,6 @@
 }
 
 @media (max-width: 359px) {
-  .desserto-sticky-stage {
-    padding-top: 4.65rem;
-  }
-
   .desserto-headline {
     font-size: 1.65rem;
   }
