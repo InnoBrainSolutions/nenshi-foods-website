@@ -3,10 +3,6 @@
    ========================================================================== */
 
 /* Listing */
-.blog-index-hero {
-  text-align: center;
-}
-
 .blog-card-grid {
   display: grid;
   grid-template-columns: 1fr;

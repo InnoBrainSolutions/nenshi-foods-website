@@ -39,7 +39,7 @@ export default function BlogIndexPage() {
           </ol>
         </nav>
 
-        <header className="seo-page-hero blog-index-hero">
+        <header className="seo-page-hero text-center">
           <span className="clean-section-eyebrow">CRAFT &amp; HERITAGE BLOG</span>
           <h1 className="seo-page-h1 font-royal">The Nenshi Foods Blog</h1>
           <p className="clean-section-lead font-serif">

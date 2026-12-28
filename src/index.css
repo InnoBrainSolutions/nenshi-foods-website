@@ -113,6 +113,10 @@ body {
   font-family: var(--font-sans);
 }
 
+.text-center {
+  text-align: center;
+}
+
 /* Gold Foil Text Gradient */
 .text-gold-foil {
   background: linear-gradient(135deg, #B07A2A 0%, #E3C583 45%, #9E742A 100%);
