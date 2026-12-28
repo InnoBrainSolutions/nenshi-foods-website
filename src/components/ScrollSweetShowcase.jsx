@@ -281,6 +281,8 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd }) {
               >
                 <img
                   src={sweet.mobileImage || sweet.image}
+                  srcSet={sweet.imageSrcSet}
+                  sizes="84px"
                   alt=""
                   width="84"
                   height="84"
@@ -303,9 +305,11 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd }) {
               </div>
               <span className="crown-line" />
             </div>
-            <span className="desserto-eyebrow">NENSHI FOODS · TRADITIONAL INDIAN MITHAI · EST. 1968</span>
-            <h1 className="desserto-headline">
-              Made slow, <em>made right.</em>
+            <h1 className="desserto-h1">
+              <span className="desserto-eyebrow">Nenshi Foods · Traditional Indian Mithai · Est. 1968</span>{' '}
+              <span className="desserto-headline">
+                Made slow, <em>made right.</em>
+              </span>
             </h1>
             <p className="desserto-subhead">
               Real milk. Pure cow ghee. Handcrafted Indian sweets.
@@ -372,7 +376,7 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd }) {
                   const imgSrc = isBox ? (sweet.boxMobileImage || sweet.boxImage) : (sweet.mobileImage || sweet.image);
                   const imgSrcSet = isBox
                     ? `${sweet.boxMobileImage} 640w, ${sweet.boxImage} ${sweet.packagingWidth}w`
-                    : `${sweet.mobileImage} 560w, ${sweet.image} ${sweet.imageWidth}w`;
+                    : sweet.imageSrcSet;
                   const isInitialLcp = idx === 0 && !isBox;
 
                   return (

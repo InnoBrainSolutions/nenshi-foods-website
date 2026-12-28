@@ -35,6 +35,9 @@ export const BLOG_POSTS = [
     slug: 'why-slow-made-mithai-tastes-better',
     url: '/blog/why-slow-made-mithai-tastes-better/',
     title: 'Why Slow-Made Mithai Tastes Better',
+    datePublished: '2026-12-28',
+    dateModified: '2026-12-28',
+    shareImage: '/images/share/assorted-mithai.jpg',
     subtitle: 'A Nenshi Foods guide to traditional sweets, real ingredients and how to choose well',
     metaDescription:
       'A Nenshi Foods guide to slow-made mithai: how we grind nuts, reduce milk and roast besan in desi ghee, plus seven things to check before you buy.',
@@ -168,6 +171,10 @@ export const BLOG_POSTS = [
     slug: 'sweet-showcase-four-slow-crafted-classics',
     url: '/blog/sweet-showcase-four-slow-crafted-classics/',
     title: 'Inside Our Sweet Showcase: Four Slow-Crafted Classics',
+    seoTitle: 'Our Sweet Showcase: 4 Slow-Crafted Classics',
+    datePublished: '2026-12-28',
+    dateModified: '2026-12-28',
+    shareImage: '/images/share/four-sweets.jpg',
     byline: 'By Nenshi Foods Editorial Team · Craft & Gifting · 3 minute read',
     metaDescription:
       'Meet the four classics in the Nenshi Foods Sweet Showcase: Kaju Katli, Milk Cake, Mawa Peda and Besan Laddoo, with ingredients, prices and storage tips.',

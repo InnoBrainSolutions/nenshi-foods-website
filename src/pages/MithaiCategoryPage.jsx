@@ -53,7 +53,7 @@ export default function MithaiCategoryPage({ currency = 'INR', onSelectProduct, 
                     <Link to={product.url} className="product-card-img-link">
                       <img
                         src={product.mobileImage || product.image}
-                        srcSet={product.mobileImage ? `${product.mobileImage} 560w, ${product.image} 1024w` : undefined}
+                        srcSet={product.imageSrcSet}
                         sizes="(max-width: 767px) 92vw, 300px"
                         width={product.imageWidth}
                         height={product.imageHeight}

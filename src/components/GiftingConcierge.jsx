@@ -73,7 +73,7 @@ export default function GiftingConcierge({ currency, onAddBespokeHamper }) {
       weight: currentBox.weight,
       priceINR: currentBox.priceINR,
       priceUSD: currentBox.priceUSD,
-      image: "/images/ref1.webp",
+      image: "/images/nenshi-box-kaju-katli.webp",
       customDetails: {
         ribbon: ribbonColor,
         seal: sealInitial,

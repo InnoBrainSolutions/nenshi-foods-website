@@ -48,7 +48,7 @@ export default function GiftBoxesPage({ currency = 'INR', onSelectProduct, onAdd
                   <div className="giftbox-media">
                     <img
                       src={box.mobileImage || box.image}
-                      srcSet={box.mobileImage ? `${box.mobileImage} 640w, ${box.image} ${box.imageWidth}w` : undefined}
+                      srcSet={box.mobileImage ? `${box.mobileImage} ${box.mobileImageWidth}w, ${box.image} ${box.imageWidth}w` : undefined}
                       sizes="(max-width: 767px) 92vw, 480px"
                       width={box.imageWidth}
                       height={box.imageHeight}
@@ -65,6 +65,7 @@ export default function GiftBoxesPage({ currency = 'INR', onSelectProduct, onAdd
                     <div className="product-veg-mark">
                       <span className="veg-stamp" role="img" aria-label="100% Pure Vegetarian" />
                     </div>
+                    {box.imageNote && <span className="image-note">{box.imageNote}</span>}
                   </div>
 
                   <div className="giftbox-body">

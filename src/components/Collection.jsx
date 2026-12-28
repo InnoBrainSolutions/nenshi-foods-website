@@ -70,7 +70,7 @@ export default function Collection({ currency, onSelectProduct, onAddToCart }) {
               : (product.mobileImage || product.image);
             const displaySrcSet = isBoxView && product.packagingImage
               ? `${product.packagingMobileImage} 640w, ${product.packagingImage} ${product.packagingWidth}w`
-              : `${product.mobileImage} 560w, ${product.image} ${product.imageWidth}w`;
+              : product.imageSrcSet;
             const displayAlt = isBoxView && product.boxAltText ? product.boxAltText : product.altText;
 
             return (

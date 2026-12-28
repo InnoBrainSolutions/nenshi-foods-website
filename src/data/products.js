@@ -4,6 +4,15 @@
 // Gift Boxes Category Page, Cart IDs, Structured Data (JSON-LD), and Analytics.
 // ============================================================================
 
+function buildSrcSet(name) {
+  return [
+    `/images/${name}-384.webp 384w`,
+    `/images/${name}-560.webp 560w`,
+    `/images/${name}-768.webp 768w`,
+    `/images/${name}.webp 1024w`
+  ].join(", ");
+}
+
 export const SIGNATURE_MITHAI = [
   {
     id: "nenshi-kaju-katli",
@@ -40,6 +49,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/kaju_katli_luxury.webp",
     mobileImage: "/images/kaju_katli_luxury-560.webp",
+    imageSrcSet: buildSrcSet("kaju_katli_luxury"),
+    shareImage: "/images/share/kaju-katli.jpg",
+    metaDescription: "Kaju Katli made with 65% whole Goan cashews, pure cow ghee, saffron and vegetarian silver vark.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Handcrafted Nenshi Foods Kaju Katli diamond pieces topped with vegetarian silver vark and saffron",
@@ -96,6 +108,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/milk_cake_luxury.webp",
     mobileImage: "/images/milk_cake_luxury-560.webp",
+    imageSrcSet: buildSrcSet("milk_cake_luxury"),
+    shareImage: "/images/share/milk-cake.jpg",
+    metaDescription: "Milk Cake made by slow-cooking full-cream cow milk in brass pans, with cardamom and pistachios.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Traditional Nenshi Foods caramelized Milk Cake cuts garnished with pistachio slivers",
@@ -152,6 +167,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/mathura_peda_luxury.webp",
     mobileImage: "/images/mathura_peda_luxury-560.webp",
+    imageSrcSet: buildSrcSet("mathura_peda_luxury"),
+    shareImage: "/images/share/mawa-peda.jpg",
+    metaDescription: "Mawa Peda made from slow-roasted cow-milk khoya with green cardamom and pistachios.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Hand-shaped Nenshi Foods Mawa Peda made from slow-roasted cow milk khoya and green cardamom",
@@ -208,6 +226,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/besan_laddu_luxury.webp",
     mobileImage: "/images/besan_laddu_luxury-560.webp",
+    imageSrcSet: buildSrcSet("besan_laddu_luxury"),
+    shareImage: "/images/share/besan-laddoo.jpg",
+    metaDescription: "Besan Laddoo made with gram flour slow-roasted in pure cow ghee, with melon seeds and almonds.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Golden Nenshi Foods Besan Laddoo spheres made with pure cow ghee, melon seeds, and toasted almonds",
@@ -231,6 +252,10 @@ export const SIGNATURE_MITHAI = [
   }
 ];
 
+// TODO (Content Team): Supply real photos of these four boxes. Until then they use Nenshi's own
+// product photos, chosen to match each box's contents. Remove imageNote once a real photo is in.
+const GIFT_BOX_IMAGE_NOTE = "Representative image";
+
 // Actively sold luxury gift boxes — grounded in verified existing product catalog.
 // TODO (Content Team): Confirm exact per-compartment piece counts and corporate/wedding MOQ for each gift box.
 export const GIFT_BOXES = [
@@ -249,11 +274,13 @@ export const GIFT_BOXES = [
     description:
       "A classic assortment of Kaju Katli, Milk Cake, Mawa Peda, and roasted almonds in a luxury gift box.",
     tagline: "For every special occasion",
-    image: "/images/ref1.webp",
-    mobileImage: "/images/ref1-640.webp",
-    imageWidth: 2048,
-    imageHeight: 2048,
-    altText: "The Heritage Gift Box by Nenshi Foods — 1,000g assorted 9-compartment Indian mithai and dry fruit box",
+    image: "/images/nenshi-box-milk-cake.webp",
+    mobileImage: "/images/nenshi-box-milk-cake-640.webp",
+    mobileImageWidth: 640,
+    imageWidth: 1024,
+    imageHeight: 682,
+    imageNote: GIFT_BOX_IMAGE_NOTE,
+    altText: "Nenshi Foods ivory and gold Milk Cake box, a representative image for The Heritage Gift Box",
     accent: "#9E742A",
     badge: "Popular Gift",
     tastingNotes: {
@@ -281,11 +308,13 @@ export const GIFT_BOXES = [
     description:
       "Our grand celebration box. Filled with Kaju Katli, saffron sweets, roasted cashews, and pistachios.",
     tagline: "Made to share with family and friends",
-    image: "/images/ref2.webp",
-    mobileImage: "/images/ref2-640.webp",
-    imageWidth: 1620,
-    imageHeight: 1080,
-    altText: "The Festive Hamper by Nenshi Foods — 1,250g celebration box of Kaju Katli, saffron sweets, and roasted dry fruits",
+    image: "/images/nenshi-box-kaju-katli.webp",
+    mobileImage: "/images/nenshi-box-kaju-katli-640.webp",
+    mobileImageWidth: 640,
+    imageWidth: 1024,
+    imageHeight: 682,
+    imageNote: GIFT_BOX_IMAGE_NOTE,
+    altText: "Nenshi Foods ivory and gold Kaju Katli box, a representative image for The Festive Hamper",
     accent: "#1A7A4A",
     badge: "Festive Collection",
     tastingNotes: {
@@ -313,11 +342,13 @@ export const GIFT_BOXES = [
     description:
       "Six varieties of our best-loved sweets: Kaju Katli, pista barfi, Mysore pak, and dry fruit bites.",
     tagline: "Six sweets in one box",
-    image: "/images/ref3.webp",
-    mobileImage: "/images/ref3-640.webp",
-    imageWidth: 1346,
-    imageHeight: 1346,
-    altText: "The Classic Mithai Box by Nenshi Foods — 750g six-row assorted traditional Indian sweets gift box",
+    image: "/images/kaju_katli_luxury.webp",
+    mobileImage: "/images/kaju_katli_luxury-560.webp",
+    mobileImageWidth: 560,
+    imageWidth: 1024,
+    imageHeight: 1024,
+    imageNote: GIFT_BOX_IMAGE_NOTE,
+    altText: "Nenshi Foods Kaju Katli topped with silver vark, a representative image for The Classic Mithai Box",
     accent: "#0D9488",
     badge: "Family Favorite",
     tastingNotes: {
@@ -345,11 +376,13 @@ export const GIFT_BOXES = [
     description:
       "A two-tier gift box with individually placed sweets, a greeting card, and our finest handcrafted mithai.",
     tagline: "Perfect for weddings and big celebrations",
-    image: "/images/ref4.webp",
-    mobileImage: "/images/ref4-640.webp",
-    imageWidth: 1200,
-    imageHeight: 1466,
-    altText: "The Celebration Box by Nenshi Foods — 1,200g two-tier luxury wedding and festive mithai gift box",
+    image: "/images/blog-slow-made-mithai.webp",
+    mobileImage: "/images/blog-slow-made-mithai-800.webp",
+    mobileImageWidth: 800,
+    imageWidth: 1680,
+    imageHeight: 944,
+    imageNote: GIFT_BOX_IMAGE_NOTE,
+    altText: "Plate of assorted Nenshi Foods mithai, a representative image for The Celebration Box",
     accent: "#1E3A8A",
     badge: "Wedding Favorite",
     tastingNotes: {

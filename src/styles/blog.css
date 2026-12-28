@@ -3,10 +3,6 @@
    ========================================================================== */
 
 /* Listing */
-.blog-index-hero {
-  text-align: center;
-}
-
 .blog-card-grid {
   display: grid;
   grid-template-columns: 1fr;
@@ -98,6 +94,23 @@
 .blog-card .card-detail-link {
   margin-top: auto;
   padding-top: 0.85rem;
+}
+
+/* Links from other pages to an article */
+.blog-read-more {
+  margin: 2.5rem 0;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.blog-read-more a {
+  color: var(--gold-deep);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.blog-read-more a:hover {
+  color: var(--ink-primary);
 }
 
 /* Article */

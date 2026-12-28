@@ -580,6 +580,18 @@
   display: block;
 }
 
+.image-note {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  padding: 0.3rem 0.65rem;
+  border-radius: var(--radius-sm);
+  background: rgba(255, 254, 252, 0.92);
+  color: var(--ink-secondary);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
 .giftbox-body {
   padding: 1.5rem;
   display: flex;

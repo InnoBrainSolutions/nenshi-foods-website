@@ -67,9 +67,9 @@ export default function ProductDetailPage({
               <img
                 src={displayMobileSrc || displaySrc}
                 srcSet={
-                  displayMobileSrc
-                    ? `${displayMobileSrc} ${isBox ? '640w' : '560w'}, ${displaySrc} ${displayWidth}w`
-                    : undefined
+                  isBox
+                    ? `${displayMobileSrc} 640w, ${displaySrc} ${displayWidth}w`
+                    : product.imageSrcSet
                 }
                 sizes="(max-width: 767px) 92vw, 540px"
                 width={displayWidth}
@@ -255,6 +255,11 @@ export default function ProductDetailPage({
           </div>
         </article>
 
+        <p className="blog-read-more">
+          How we make it:{' '}
+          <Link to="/blog/why-slow-made-mithai-tastes-better/">Why Slow-Made Mithai Tastes Better</Link>
+        </p>
+
         <section className="seo-related-section" aria-labelledby="related-heading">
           <div className="seo-related-header">
             <h2 id="related-heading" className="seo-section-h2 font-royal">
@@ -272,6 +277,8 @@ export default function ProductDetailPage({
                 <Link to={item.url} className="seo-related-img-wrap">
                   <img
                     src={item.mobileImage || item.image}
+                    srcSet={item.imageSrcSet}
+                    sizes="(max-width: 767px) 92vw, 380px"
                     width={item.imageWidth}
                     height={item.imageHeight}
                     alt={item.altText}
