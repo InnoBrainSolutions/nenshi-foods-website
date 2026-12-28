@@ -270,7 +270,14 @@
   display: block;
 }
 
+/* The h1 holds the brand line and the headline; each keeps its own type style */
+.desserto-h1 {
+  font: inherit;
+  letter-spacing: inherit;
+}
+
 .desserto-headline {
+  display: block;
   font-size: 2.4rem;
   line-height: 1.1;
   font-weight: 700;

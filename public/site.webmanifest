@@ -8,26 +8,20 @@
   "theme_color": "#1A0F08",
   "icons": [
     {
-      "src": "/favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
-    },
-    {
-      "src": "/favicon-48x48.png",
-      "sizes": "48x48",
-      "type": "image/png"
-    },
-    {
-      "src": "/apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "/images/nenshi-logo-192.png",
+      "sizes": "192x192",
       "type": "image/png"
     },
     {
       "src": "/images/nenshi-logo-512.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any maskable"
+      "type": "image/png"
+    },
+    {
+      "src": "/favicon.svg?v=2",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
-  ]
+  ],
+  "lang": "en-IN"
 }

@@ -96,6 +96,23 @@
   padding-top: 0.85rem;
 }
 
+/* Links from other pages to an article */
+.blog-read-more {
+  margin: 2.5rem 0;
+  font-size: 0.95rem;
+  color: var(--ink-secondary);
+}
+
+.blog-read-more a {
+  color: var(--gold-deep);
+  font-weight: 600;
+  text-underline-offset: 3px;
+}
+
+.blog-read-more a:hover {
+  color: var(--ink-primary);
+}
+
 /* Article */
 .blog-container {
   max-width: 828px;

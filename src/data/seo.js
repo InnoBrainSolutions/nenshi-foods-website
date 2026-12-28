@@ -28,11 +28,25 @@ function absoluteUrl(path = "/") {
   return `${SITE_URL}${path.startsWith("/") ? path : `/${path}`}`;
 }
 
+function lowestPrice(products) {
+  return `₹${Math.min(...products.map((p) => p.priceINR)).toLocaleString("en-IN")}`;
+}
+
+const INDEX_ROBOTS = "index, follow, max-image-preview:large";
+
+// 1200x630 JPEGs: WhatsApp and some other apps do not reliably preview WebP.
+const SHARE_IMAGES = {
+  brand: { src: "/images/share/kaju-katli.jpg", alt: "Nenshi Foods Kaju Katli gift box in ivory and gold" },
+  assorted: { src: "/images/share/assorted-mithai.jpg", alt: "Plate of assorted Nenshi Foods mithai" },
+  giftBox: { src: "/images/share/milk-cake.jpg", alt: "Nenshi Foods Milk Cake gift box in ivory and gold" }
+};
+
 function buildOrganizationNode() {
   return {
     "@type": "FoodEstablishment",
     "@id": `${SITE_URL}/#organization`,
     name: STORE_CONFIG.name,
+    alternateName: "Nenshi",
     legalName: STORE_CONFIG.legalName,
     url: `${SITE_URL}/`,
     logo: {
@@ -41,11 +55,18 @@ function buildOrganizationNode() {
       width: 512,
       height: 512
     },
-    image: absoluteUrl("/images/nanshi_hero.webp"),
+    image: absoluteUrl(SHARE_IMAGES.brand.src),
     description:
       "Traditional Indian sweets (mithai) handcrafted with pure cow ghee, whole nuts, and real milk since 1968 in Kukshi, Madhya Pradesh.",
     telephone: "+91-90398-21471",
+    contactPoint: {
+      "@type": "ContactPoint",
+      contactType: "customer service",
+      telephone: "+91-90398-21471"
+    },
     priceRange: "₹₹",
+    currenciesAccepted: "INR",
+    paymentAccepted: "Cash on Delivery, UPI",
     servesCuisine: "Indian Sweets & Mithai",
     foundingDate: STORE_CONFIG.est,
     identifier: `FSSAI: ${STORE_CONFIG.fssaiNumber}`,
@@ -63,6 +84,9 @@ function buildWebSiteNode() {
     "@id": `${SITE_URL}/#website`,
     url: `${SITE_URL}/`,
     name: STORE_CONFIG.name,
+    // Google falls back to these, in order, if it does not use the preferred name.
+    alternateName: ["Nenshi", "nenshifoods.in"],
+    inLanguage: "en-IN",
     publisher: {
       "@id": `${SITE_URL}/#organization`
     }
@@ -93,6 +117,8 @@ function buildProductSchema(product, { includeUrl = true } = {}) {
     offers = product.sizes.map((s) => ({
       "@type": "Offer",
       name: `${product.name} (${s.size} Box)`,
+      sku: `${product.id}-${s.size}`,
+      itemCondition: "https://schema.org/NewCondition",
       price: String(s.priceINR),
       priceCurrency: "INR",
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -105,6 +131,8 @@ function buildProductSchema(product, { includeUrl = true } = {}) {
     offers = {
       "@type": "Offer",
       name: product.name,
+      sku: product.id,
+      itemCondition: "https://schema.org/NewCondition",
       price: String(product.priceINR),
       priceCurrency: "INR",
       availability: product.inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
@@ -137,6 +165,11 @@ function buildProductSchema(product, { includeUrl = true } = {}) {
 }
 
 export function getRouteSEO(pathname) {
+  const { shareImage, ...seo } = resolveRouteSEO(pathname);
+  return { ...seo, ogImage: absoluteUrl(shareImage.src), ogImageAlt: shareImage.alt };
+}
+
+function resolveRouteSEO(pathname) {
   const normalized = pathname === "/404" || pathname === "/404.html"
     ? "/404"
     : pathname === "/"
@@ -149,14 +182,14 @@ export function getRouteSEO(pathname) {
       route: "/",
       title: "Nenshi Foods · Traditional Indian Sweets & Mithai Gift Boxes",
       description:
-        "Handcrafted traditional Indian sweets (mithai) made with pure cow ghee, real milk & whole nuts since 1968. Explore Kaju Katli, Milk Cake, Mawa Peda & Besan Laddoo.",
+        "Traditional Indian sweets handmade in Kukshi, MP since 1968 with pure cow ghee, real milk and whole nuts. Order Kaju Katli, Milk Cake, Peda and Laddoo.",
       canonical: absoluteUrl("/"),
-      robots: "index, follow",
+      robots: INDEX_ROBOTS,
       ogType: "website",
-      ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+      shareImage: SHARE_IMAGES.brand,
       preloadImage: {
-        href: "/images/kaju_katli_luxury-560.webp",
-        srcSet: "/images/kaju_katli_luxury-560.webp 560w, /images/kaju_katli_luxury.webp 1024w",
+        href: SIGNATURE_MITHAI[0].mobileImage,
+        srcSet: SIGNATURE_MITHAI[0].imageSrcSet,
         sizes: "(max-width: 767px) 190px, 320px"
       },
       jsonLd: {
@@ -185,16 +218,16 @@ export function getRouteSEO(pathname) {
   if (normalized === "/mithai/") {
     return {
       route: "/mithai/",
-      title: "Signature Indian Mithai · Kaju Katli, Milk Cake & Peda | Nenshi Foods",
+      title: "Kaju Katli, Milk Cake, Peda & Laddoo | Nenshi Foods",
       description:
-        "Browse Nenshi Foods signature Indian mithai crafted daily in small batches with pure cow ghee and real milk: Kaju Katli, Milk Cake, Mawa Peda, and Besan Laddoo.",
+        `Shop Kaju Katli, Milk Cake, Mawa Peda and Besan Laddoo, made fresh in small batches with pure cow ghee and real milk. 250g and 500g boxes from ${lowestPrice(SIGNATURE_MITHAI)}.`,
       canonical: absoluteUrl("/mithai/"),
-      robots: "index, follow",
+      robots: INDEX_ROBOTS,
       ogType: "website",
-      ogImage: absoluteUrl("/images/kaju_katli_luxury.webp"),
+      shareImage: SHARE_IMAGES.assorted,
       preloadImage: {
-        href: "/images/kaju_katli_luxury-560.webp",
-        srcSet: "/images/kaju_katli_luxury-560.webp 560w, /images/kaju_katli_luxury.webp 1024w",
+        href: SIGNATURE_MITHAI[0].mobileImage,
+        srcSet: SIGNATURE_MITHAI[0].imageSrcSet,
         sizes: "(max-width: 767px) 92vw, 300px"
       },
       jsonLd: {
@@ -208,7 +241,7 @@ export function getRouteSEO(pathname) {
             name: "Signature Traditional Indian Mithai",
             description:
               "Traditional Indian sweets handcrafted daily in pure cow ghee and slow-reduced cow milk.",
-            isPartOf: { "@id": `${SITE_URL}/#website` }
+            isPartOf: buildWebSiteNode()
           },
           {
             "@type": "ItemList",
@@ -239,15 +272,16 @@ export function getRouteSEO(pathname) {
       return {
         route: product.url,
         title: `${product.name} (${product.titleHindi}) · 250g & 500g Box | Nenshi Foods`,
-        description: `${product.description.slice(0, 130)} Order 250g (₹${product.priceINR}) or 500g (₹${product.price500INR}) fresh via WhatsApp.`,
+        description: `${product.metaDescription} 250g ₹${product.priceINR}, 500g ₹${product.price500INR}. Order on WhatsApp.`,
         canonical: absoluteUrl(product.url),
-        robots: "index, follow",
+        robots: INDEX_ROBOTS,
         ogType: "product",
-        ogImage: absoluteUrl(product.image),
+        shareImage: { src: product.shareImage, alt: product.boxAltText },
+        sitemapImages: [product.image, product.packagingImage].map(absoluteUrl),
         preloadImage: {
-          href: product.mobileImage || product.image,
-          srcSet: product.mobileImage ? `${product.mobileImage} 560w, ${product.image} 1024w` : undefined,
-          sizes: "(max-width: 767px) 92vw, 520px"
+          href: product.mobileImage,
+          srcSet: product.imageSrcSet,
+          sizes: "(max-width: 767px) 92vw, 540px"
         },
         jsonLd: {
           "@context": "https://schema.org",
@@ -269,13 +303,13 @@ export function getRouteSEO(pathname) {
   if (normalized === "/gift-boxes/") {
     return {
       route: "/gift-boxes/",
-      title: "Luxury Indian Mithai Gift Boxes & Festive Hampers | Nenshi Foods",
+      title: "Mithai Gift Boxes & Festive Hampers | Nenshi Foods",
       description:
-        "Explore Nenshi Foods handcrafted mithai gift boxes for weddings, festivals, and celebrations: The Heritage Gift Box, Festive Hamper, Classic Mithai Box, and Celebration Box.",
+        `Mithai gift boxes and festive hampers for weddings, festivals and family celebrations, made fresh by Nenshi Foods. Boxes from ${lowestPrice(GIFT_BOXES)}.`,
       canonical: absoluteUrl("/gift-boxes/"),
-      robots: "index, follow",
+      robots: INDEX_ROBOTS,
       ogType: "website",
-      ogImage: absoluteUrl(GIFT_BOXES[0].image),
+      shareImage: SHARE_IMAGES.giftBox,
       preloadImage: {
         href: GIFT_BOXES[0].mobileImage,
         srcSet: `${GIFT_BOXES[0].mobileImage} ${GIFT_BOXES[0].mobileImageWidth}w, ${GIFT_BOXES[0].image} ${GIFT_BOXES[0].imageWidth}w`,
@@ -292,7 +326,7 @@ export function getRouteSEO(pathname) {
             name: "Luxury Indian Mithai Gift Boxes",
             description:
               "Assorted traditional Indian sweets and dry fruit luxury gift boxes by Nenshi Foods.",
-            isPartOf: { "@id": `${SITE_URL}/#website` }
+            isPartOf: buildWebSiteNode()
           },
           {
             "@type": "ItemList",
@@ -323,9 +357,9 @@ export function getRouteSEO(pathname) {
       description:
         "Privacy policy, WhatsApp direct ordering terms, food safety (FSSAI Lic. No. 21426990001615), and perishable dispatch guidelines for Nenshi Foods.",
       canonical: absoluteUrl("/privacy-terms/"),
-      robots: "index, follow",
+      robots: INDEX_ROBOTS,
       ogType: "website",
-      ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+      shareImage: SHARE_IMAGES.brand,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -335,7 +369,7 @@ export function getRouteSEO(pathname) {
             "@id": `${SITE_URL}/privacy-terms/#webpage`,
             url: absoluteUrl("/privacy-terms/"),
             name: "Privacy Policy & Terms of Order",
-            isPartOf: { "@id": `${SITE_URL}/#website` }
+            isPartOf: buildWebSiteNode()
           },
           buildBreadcrumbList([
             { name: "Home", path: "/" },
@@ -354,9 +388,9 @@ export function getRouteSEO(pathname) {
       description:
         "Read the Nenshi Foods blog for guides to traditional Indian sweets, real ingredients, slow-made craft and how to choose the right mithai box.",
       canonical: absoluteUrl("/blog/"),
-      robots: "index, follow",
+      robots: INDEX_ROBOTS,
       ogType: "website",
-      ogImage: absoluteUrl(BLOG_POSTS[0].image.src),
+      shareImage: SHARE_IMAGES.assorted,
       jsonLd: {
         "@context": "https://schema.org",
         "@graph": [
@@ -371,7 +405,8 @@ export function getRouteSEO(pathname) {
               "@type": "BlogPosting",
               "@id": `${absoluteUrl(post.url)}#article`,
               headline: post.title,
-              url: absoluteUrl(post.url)
+              url: absoluteUrl(post.url),
+              datePublished: post.datePublished
             }))
           },
           buildBreadcrumbList([
@@ -392,12 +427,18 @@ export function getRouteSEO(pathname) {
         : SIGNATURE_MITHAI.map((product) => product.image);
       return {
         route: post.url,
-        title: `${post.title} | Nenshi Foods`,
+        title: `${post.seoTitle || post.title} | Nenshi Foods`,
         description: post.metaDescription,
         canonical: absoluteUrl(post.url),
-        robots: "index, follow",
+        robots: INDEX_ROBOTS,
         ogType: "article",
-        ogImage: absoluteUrl(images[0]),
+        shareImage: {
+          src: post.shareImage,
+          alt: post.image ? post.image.alt : "Kaju Katli, Milk Cake, Mawa Peda and Besan Laddoo by Nenshi Foods"
+        },
+        article: { publishedTime: post.datePublished, modifiedTime: post.dateModified },
+        lastModified: post.dateModified,
+        sitemapImages: images.map(absoluteUrl),
         preloadImage: post.image
           ? {
               href: post.image.mobileSrc,
@@ -415,6 +456,8 @@ export function getRouteSEO(pathname) {
               headline: post.title,
               description: post.metaDescription,
               image: images.map(absoluteUrl),
+              datePublished: post.datePublished,
+              dateModified: post.dateModified,
               url: absoluteUrl(post.url),
               mainEntityOfPage: absoluteUrl(post.url),
               inLanguage: "en-IN",
@@ -441,7 +484,7 @@ export function getRouteSEO(pathname) {
     canonical: null,
     robots: "noindex, follow",
     ogType: "website",
-    ogImage: absoluteUrl("/images/nanshi_hero.webp"),
+    shareImage: SHARE_IMAGES.brand,
     jsonLd: null
   };
 }

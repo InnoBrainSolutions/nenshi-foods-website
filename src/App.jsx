@@ -39,9 +39,11 @@ function syncDocumentHead(seo) {
   setMeta('meta[property="og:url"]', 'content', seo.canonical || window.location.href);
   setMeta('meta[property="og:type"]', 'content', seo.ogType || 'website');
   setMeta('meta[property="og:image"]', 'content', seo.ogImage);
+  setMeta('meta[property="og:image:alt"]', 'content', seo.ogImageAlt);
   setMeta('meta[name="twitter:title"]', 'content', seo.title);
   setMeta('meta[name="twitter:description"]', 'content', seo.description);
   setMeta('meta[name="twitter:image"]', 'content', seo.ogImage);
+  setMeta('meta[name="twitter:image:alt"]', 'content', seo.ogImageAlt);
 
   const canonicalEl = document.querySelector('link[rel="canonical"]');
   if (canonicalEl) {

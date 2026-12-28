@@ -21,7 +21,16 @@ function CardMedia({ post }) {
   return (
     <div className="blog-card-photo-grid">
       {SIGNATURE_MITHAI.map((product) => (
-        <img key={product.id} src={product.mobileImage} alt="" width="560" height="560" decoding="async" />
+        <img
+          key={product.id}
+          src={product.mobileImage}
+          srcSet={product.imageSrcSet}
+          sizes="(max-width: 819px) 46vw, 255px"
+          alt=""
+          width="560"
+          height="560"
+          decoding="async"
+        />
       ))}
     </div>
   );

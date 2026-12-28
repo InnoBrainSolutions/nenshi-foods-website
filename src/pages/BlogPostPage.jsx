@@ -6,6 +6,16 @@ import { STORE_CONFIG } from '../config/store';
 import { trackWhatsAppContact } from '../utils/analytics';
 import { Link } from '../router';
 
+const MONTHS = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
+function formatDate(isoDate) {
+  const [year, month, day] = isoDate.split('-').map(Number);
+  return `${day} ${MONTHS[month - 1]} ${year}`;
+}
+
 function RichText({ text }) {
   if (typeof text === 'string') return text;
 
@@ -36,6 +46,8 @@ function ProductPhotos() {
         <Link key={product.id} to={product.url} className="blog-product-photo">
           <img
             src={product.mobileImage}
+            srcSet={product.imageSrcSet}
+            sizes="(max-width: 639px) 44vw, 190px"
             alt={product.altText}
             width="560"
             height="560"
@@ -143,6 +155,9 @@ export default function BlogPostPage({ post }) {
           <h1 className="seo-page-h1 font-royal">{post.title}</h1>
           {post.subtitle && <p className="blog-post-subtitle">{post.subtitle}</p>}
           {post.byline && <p className="blog-post-byline">{post.byline}</p>}
+          <p className="blog-post-byline">
+            Published <time dateTime={post.datePublished}>{formatDate(post.datePublished)}</time>
+          </p>
         </header>
 
         {post.image && (

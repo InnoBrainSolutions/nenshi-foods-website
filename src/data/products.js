@@ -4,6 +4,15 @@
 // Gift Boxes Category Page, Cart IDs, Structured Data (JSON-LD), and Analytics.
 // ============================================================================
 
+function buildSrcSet(name) {
+  return [
+    `/images/${name}-384.webp 384w`,
+    `/images/${name}-560.webp 560w`,
+    `/images/${name}-768.webp 768w`,
+    `/images/${name}.webp 1024w`
+  ].join(", ");
+}
+
 export const SIGNATURE_MITHAI = [
   {
     id: "nenshi-kaju-katli",
@@ -40,6 +49,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/kaju_katli_luxury.webp",
     mobileImage: "/images/kaju_katli_luxury-560.webp",
+    imageSrcSet: buildSrcSet("kaju_katli_luxury"),
+    shareImage: "/images/share/kaju-katli.jpg",
+    metaDescription: "Kaju Katli made with 65% whole Goan cashews, pure cow ghee, saffron and vegetarian silver vark.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Handcrafted Nenshi Foods Kaju Katli diamond pieces topped with vegetarian silver vark and saffron",
@@ -96,6 +108,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/milk_cake_luxury.webp",
     mobileImage: "/images/milk_cake_luxury-560.webp",
+    imageSrcSet: buildSrcSet("milk_cake_luxury"),
+    shareImage: "/images/share/milk-cake.jpg",
+    metaDescription: "Milk Cake made by slow-cooking full-cream cow milk in brass pans, with cardamom and pistachios.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Traditional Nenshi Foods caramelized Milk Cake cuts garnished with pistachio slivers",
@@ -152,6 +167,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/mathura_peda_luxury.webp",
     mobileImage: "/images/mathura_peda_luxury-560.webp",
+    imageSrcSet: buildSrcSet("mathura_peda_luxury"),
+    shareImage: "/images/share/mawa-peda.jpg",
+    metaDescription: "Mawa Peda made from slow-roasted cow-milk khoya with green cardamom and pistachios.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Hand-shaped Nenshi Foods Mawa Peda made from slow-roasted cow milk khoya and green cardamom",
@@ -208,6 +226,9 @@ export const SIGNATURE_MITHAI = [
     },
     image: "/images/besan_laddu_luxury.webp",
     mobileImage: "/images/besan_laddu_luxury-560.webp",
+    imageSrcSet: buildSrcSet("besan_laddu_luxury"),
+    shareImage: "/images/share/besan-laddoo.jpg",
+    metaDescription: "Besan Laddoo made with gram flour slow-roasted in pure cow ghee, with melon seeds and almonds.",
     imageWidth: 1024,
     imageHeight: 1024,
     altText: "Golden Nenshi Foods Besan Laddoo spheres made with pure cow ghee, melon seeds, and toasted almonds",

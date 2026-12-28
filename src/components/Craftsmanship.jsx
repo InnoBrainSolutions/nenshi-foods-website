@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from '../router';
 
 const CRAFTSMANSHIP_PILLARS = [
   {
@@ -47,6 +48,10 @@ export default function Craftsmanship() {
           ))}
         </div>
 
+        <p className="blog-read-more text-center">
+          Read more:{' '}
+          <Link to="/blog/why-slow-made-mithai-tastes-better/">Why Slow-Made Mithai Tastes Better</Link>
+        </p>
       </div>
     </section>
   );

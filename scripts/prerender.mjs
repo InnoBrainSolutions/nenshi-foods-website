@@ -42,12 +42,25 @@ function buildSeoHeadTags(seo) {
     `    <meta property="og:site_name" content="Nenshi Foods" />`,
     `    <meta property="og:title" content="${escapeAttr(seo.title)}" />`,
     `    <meta property="og:description" content="${escapeAttr(seo.description)}" />`,
+    `    <meta property="og:locale" content="en_IN" />`,
     `    <meta property="og:image" content="${escapeAttr(seo.ogImage)}" />`,
+    `    <meta property="og:image:type" content="image/jpeg" />`,
+    `    <meta property="og:image:width" content="1200" />`,
+    `    <meta property="og:image:height" content="630" />`,
+    `    <meta property="og:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`,
     `    <meta name="twitter:card" content="summary_large_image" />`,
     `    <meta name="twitter:title" content="${escapeAttr(seo.title)}" />`,
     `    <meta name="twitter:description" content="${escapeAttr(seo.description)}" />`,
-    `    <meta name="twitter:image" content="${escapeAttr(seo.ogImage)}" />`
+    `    <meta name="twitter:image" content="${escapeAttr(seo.ogImage)}" />`,
+    `    <meta name="twitter:image:alt" content="${escapeAttr(seo.ogImageAlt)}" />`
   );
+
+  if (seo.article) {
+    lines.push(
+      `    <meta property="article:published_time" content="${escapeAttr(seo.article.publishedTime)}" />`,
+      `    <meta property="article:modified_time" content="${escapeAttr(seo.article.modifiedTime)}" />`
+    );
+  }
 
   if (seo.preloadImage?.href) {
     const attrs = [
@@ -74,32 +87,22 @@ function buildSeoHeadTags(seo) {
   return lines.join('\n');
 }
 
-function buildSitemapXml(routes) {
-  const lastmod = new Date().toISOString().slice(0, 10);
-  const urls = routes
-    .map((route) => {
-      const priority =
-        route === '/'
-          ? '1.0'
-          : route === '/mithai/' || route === '/gift-boxes/'
-            ? '0.9'
-            : route.startsWith('/mithai/')
-              ? '0.8'
-              : route.startsWith('/blog/')
-                ? '0.6'
-                : '0.3';
-      const changefreq = route === '/privacy-terms/' ? 'yearly' : 'weekly';
-      return `  <url>
-    <loc>https://www.nenshifoods.in${route}</loc>
-    <lastmod>${lastmod}</lastmod>
-    <changefreq>${changefreq}</changefreq>
-    <priority>${priority}</priority>
-  </url>`;
+// lastmod is only written where a real modification date is known. Google ignores
+// changefreq and priority, and distrusts a lastmod that changes on every build.
+function buildSitemapXml(pages) {
+  const urls = pages
+    .map((seo) => {
+      const lines = [`    <loc>${escapeHtml(seo.canonical)}</loc>`];
+      if (seo.lastModified) lines.push(`    <lastmod>${seo.lastModified}</lastmod>`);
+      for (const image of seo.sitemapImages || []) {
+        lines.push(`    <image:image><image:loc>${escapeHtml(image)}</image:loc></image:image>`);
+      }
+      return `  <url>\n${lines.join('\n')}\n  </url>`;
     })
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
 ${urls}
 </urlset>
 `;
@@ -114,8 +117,11 @@ async function run() {
 
   const routesToRender = [...INDEXABLE_ROUTES, '/404'];
 
+  const indexablePages = [];
+
   for (const route of routesToRender) {
     const { html: appHtml, seo } = render(route);
+    if (INDEXABLE_ROUTES.includes(route)) indexablePages.push(seo);
     const seoHeadBlock = buildSeoHeadTags(seo);
 
     const renderedPage = template
@@ -141,7 +147,7 @@ async function run() {
   }
 
   // Synchronize sitemap.xml in both dist/ and public/
-  const sitemapXml = buildSitemapXml(INDEXABLE_ROUTES);
+  const sitemapXml = buildSitemapXml(indexablePages);
   fs.writeFileSync(path.join(distDir, 'sitemap.xml'), sitemapXml, 'utf-8');
   fs.writeFileSync(path.join(publicDir, 'sitemap.xml'), sitemapXml, 'utf-8');
   console.log(`[prerender] sitemap.xml updated with ${INDEXABLE_ROUTES.length} canonical www URLs`);
