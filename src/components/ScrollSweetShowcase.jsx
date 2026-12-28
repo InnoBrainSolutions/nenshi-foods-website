@@ -1,38 +1,44 @@
 import React, { useRef, useState, useEffect } from 'react';
-import { SCROLL_SHOWCASE_SWEETS } from '../data/products';
+import { SCROLL_SHOWCASE_SWEETS, getCartItemPayload } from '../data/products';
 import { ArrowRight, Plus, Award, ChevronDown } from 'lucide-react';
+import { Link } from '../router';
 
-export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onExploreClick }) {
+export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd }) {
   const trackRef = useRef(null);
-  const [activeIndex, setActiveIndex] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      const sParam = params.get('sweet');
-      if (sParam !== null && !isNaN(parseInt(sParam))) {
-        return Math.max(0, Math.min(SCROLL_SHOWCASE_SWEETS.length - 1, parseInt(sParam)));
-      }
-    }
-    return 0;
-  });
+  const [activeIndex, setActiveIndex] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
   const [mouseOffset, setMouseOffset] = useState({ x: 0, y: 0 });
-  const [viewMode, setViewMode] = useState(() => {
-    if (typeof window !== 'undefined') {
-      const params = new URLSearchParams(window.location.search);
-      if (params.get('view') === 'box') return 'box';
-    }
-    return 'sweet';
-  });
-  const [selectedSize, setSelectedSize] = useState('250g'); // '250g' | '500g'
+  const [viewMode, setViewMode] = useState('sweet');
+  const [selectedSize, setSelectedSize] = useState('250g');
   const isTransitioningRef = useRef(false);
   const wheelDrivenRef = useRef(false);
   const activeIndexRef = useRef(activeIndex);
 
   useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const sParam = params.get('sweet');
+    const vParam = params.get('view');
+    if (sParam === null && vParam !== 'box') return;
+
+    const raf = window.requestAnimationFrame(() => {
+      if (sParam !== null && !Number.isNaN(parseInt(sParam, 10))) {
+        const idx = Math.max(0, Math.min(SCROLL_SHOWCASE_SWEETS.length - 1, parseInt(sParam, 10)));
+        setActiveIndex(idx);
+        activeIndexRef.current = idx;
+        setScrollProgress(idx / (SCROLL_SHOWCASE_SWEETS.length - 1));
+      }
+      if (vParam === 'box') {
+        setViewMode('box');
+      }
+    });
+    return () => window.cancelAnimationFrame(raf);
+  }, []);
+
+  useEffect(() => {
     activeIndexRef.current = activeIndex;
   }, [activeIndex]);
 
-  // Smooth mouse-driven physical tilt
   const handleStageMouseMove = (e) => {
     if (window.matchMedia('(pointer: coarse)').matches) return;
     const rect = e.currentTarget.getBoundingClientRect();
@@ -45,12 +51,8 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
     setMouseOffset({ x: 0, y: 0 });
   };
 
-  // Switch sweets via mouse wheel while keeping the page completely steady at the top.
-  // Scrolling down cycles Sweet 1 -> 2 -> 3 -> 4 in place without moving the page.
-  // When Sweet 4 is reached and the user scrolls down again, native page scroll naturally takes over.
   useEffect(() => {
     const handleWheel = (event) => {
-      // Only fine pointer devices (mice, trackpads)
       if (!window.matchMedia('(pointer: fine)').matches) return;
 
       const isAtTop = window.scrollY <= 15;
@@ -58,10 +60,8 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
       const currentIndex = activeIndexRef.current;
       const numSweets = SCROLL_SHOWCASE_SWEETS.length;
 
-      // Scrolling DOWN
       if (direction > 0) {
         if (isAtTop) {
-          // If we haven't reached the last sweet (0 -> 1 -> 2 -> 3), stay steady and cycle
           if (currentIndex < numSweets - 1) {
             event.preventDefault();
             if (window.scrollY > 0) {
@@ -84,20 +84,15 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
             return;
           }
 
-          // If on the final sweet (index 3), prevent residual momentum from jerking the scroll immediately
           if (isTransitioningRef.current) {
             event.preventDefault();
             return;
           }
-
-          // All 4 sweets finished! Let native scroll naturally proceed down the page.
           return;
         }
       }
 
-      // Scrolling UP
       if (direction < 0) {
-        // When at top and not on first sweet, step backward (3 -> 2 -> 1 -> 0)
         if (isAtTop && currentIndex > 0) {
           event.preventDefault();
           if (window.scrollY > 0) {
@@ -117,10 +112,7 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
             isTransitioningRef.current = false;
             wheelDrivenRef.current = false;
           }, 520);
-          return;
         }
-
-        // If at top and on sweet 0, or if scrolled down the page, allow native scrolling
       }
     };
 
@@ -128,18 +120,16 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
     return () => window.removeEventListener('wheel', handleWheel);
   }, []);
 
-  // Programmatic select sweet on tab or orbit click
   const handleSelectSweet = (index) => {
     if (index < 0 || index >= SCROLL_SHOWCASE_SWEETS.length) return;
     activeIndexRef.current = index;
     setActiveIndex(index);
     setScrollProgress(index / (SCROLL_SHOWCASE_SWEETS.length - 1));
-    if (window.scrollY > 0 && window.scrollY < 200) {
+    if (typeof window !== 'undefined' && window.scrollY > 0 && window.scrollY < 200) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   };
 
-  // Keyboard navigation for sweets when viewing the showcase at top
   useEffect(() => {
     const handleKeyDown = (event) => {
       if (window.scrollY > 15) return;
@@ -165,7 +155,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  // Mobile touch swipe gestures
   const touchStartRef = useRef({ x: 0, y: 0 });
 
   const handleTouchStart = (e) => {
@@ -192,15 +181,12 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
   };
 
   const currentSweet = SCROLL_SHOWCASE_SWEETS[activeIndex];
-
-  // Calculate local sub-progress within active sweet for orbital parallax
   const segment = 1 / SCROLL_SHOWCASE_SWEETS.length;
   const localProgress = (scrollProgress % segment) / segment;
   const orbitAngle = scrollProgress * Math.PI * 2;
 
   return (
     <section ref={trackRef} className="desserto-track" id="sweet-showcase">
-      {/* Pinned Steady Viewport with physical interaction & touch support */}
       <div
         className="desserto-sticky-stage"
         onMouseMove={handleStageMouseMove}
@@ -208,8 +194,7 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
       >
-
-        {/* Architectural Background Line Arches with subtle counter-depth */}
+        {/* Architectural Background Line Arches */}
         <div
           className="desserto-arch-canvas"
           aria-hidden="true"
@@ -219,32 +204,15 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
           }}
         >
           <svg className="desserto-arch-svg" viewBox="0 0 1200 900" fill="none" preserveAspectRatio="xMidYMid slice">
-            {/* Concentric Golden Arches */}
-            <path
-              d="M 280,900 L 280,480 C 280,240 920,240 920,480 L 920,900"
-              stroke="#C59A45"
-              strokeWidth="1.2"
-              strokeOpacity="0.35"
-            />
-            <path
-              d="M 360,900 L 360,500 C 360,300 840,300 840,500 L 840,900"
-              stroke="#C59A45"
-              strokeWidth="1"
-              strokeOpacity="0.48"
-            />
-            <path
-              d="M 440,900 L 440,520 C 440,360 760,360 760,520 L 760,900"
-              stroke="#C59A45"
-              strokeWidth="0.8"
-              strokeOpacity="0.25"
-            />
-            {/* Inner Radiating Astronomical Rings */}
+            <path d="M 280,900 L 280,480 C 280,240 920,240 920,480 L 920,900" stroke="#C59A45" strokeWidth="1.2" strokeOpacity="0.35" />
+            <path d="M 360,900 L 360,500 C 360,300 840,300 840,500 L 840,900" stroke="#C59A45" strokeWidth="1" strokeOpacity="0.48" />
+            <path d="M 440,900 L 440,520 C 440,360 760,360 760,520 L 760,900" stroke="#C59A45" strokeWidth="0.8" strokeOpacity="0.25" />
             <circle cx="600" cy="460" r="320" stroke="#C59A45" strokeWidth="0.8" strokeDasharray="4 6" strokeOpacity="0.24" />
             <circle cx="600" cy="460" r="220" stroke="#C59A45" strokeWidth="1" strokeOpacity="0.30" />
           </svg>
         </div>
 
-        {/* Master Halwai Artisan Badge with subtle parallax */}
+        {/* Master Halwai Artisan Badge (optimized 96x96 WebP avatar) */}
         <div
           className="desserto-chef-badge"
           data-magnetic
@@ -254,8 +222,16 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
           }}
         >
           <div className="chef-avatar-frame">
-            <img src="/images/master_halwai.webp" alt="Ramkishan Nenshi · Master Halwai" className="chef-avatar-img" width="44" height="44" />
-            <div className="chef-badge-sparkle">
+            <img
+              src="/images/master_halwai-96.webp"
+              alt="Ramkishan Nenshi · Master Halwai"
+              className="chef-avatar-img"
+              width="44"
+              height="44"
+              loading="lazy"
+              decoding="async"
+            />
+            <div className="chef-badge-sparkle" aria-hidden="true">
               <Award size={10} color="#9E742A" />
             </div>
           </div>
@@ -265,7 +241,7 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
           </div>
         </div>
 
-        {/* Progress Step Counter (01 / 04) */}
+        {/* Progress Step Counter */}
         <div className="desserto-step-counter">
           <span className="step-current">{currentSweet.number}</span>
           <span className="step-sep">/</span>
@@ -273,10 +249,9 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
           <span className="step-title">{currentSweet.name}</span>
         </div>
 
-        {/* Dynamic Floating Sweets Orbiting Around The Arch (4 Sweets Orbiting) */}
-        <div className="desserto-floating-orbit" aria-hidden="true">
+        {/* Dynamic Floating Sweets Orbiting Around The Arch (no aria-hidden on focusable controls) */}
+        <div className="desserto-floating-orbit" role="group" aria-label="Quick select signature sweets">
           {SCROLL_SHOWCASE_SWEETS.map((sweet, idx) => {
-            // Orbital base stations (top-left, mid-left, top-right, bottom-right)
             const baseStations = [
               { baseX: -36, baseY: -22, size: 84, rot: -10 },
               { baseX: -42, baseY: 16, size: 76, rot: 15 },
@@ -286,7 +261,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
             const station = baseStations[idx];
             const isActive = idx === activeIndex;
 
-            // Subtle orbital float driven by scroll progress + mouse inertia
             const offsetX = Math.cos(orbitAngle + idx * (Math.PI / 2)) * 3 + mouseOffset.x * 1.5;
             const offsetY = Math.sin(orbitAngle + idx * (Math.PI / 2)) * 4 + mouseOffset.y * 1.5;
 
@@ -302,9 +276,18 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
                   height: `${station.size}px`
                 }}
                 onClick={() => handleSelectSweet(idx)}
-                title={`Explore ${sweet.name}`}
+                aria-label={`Select ${sweet.name}`}
+                aria-pressed={isActive}
               >
-                <img src={sweet.image} alt={sweet.name} className="orbit-sweet-img" />
+                <img
+                  src={sweet.mobileImage || sweet.image}
+                  alt=""
+                  width="84"
+                  height="84"
+                  loading="lazy"
+                  decoding="async"
+                  className="orbit-sweet-img"
+                />
               </button>
             );
           })}
@@ -312,8 +295,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
 
         {/* Centerpiece Hero Content & Main Active Sweet */}
         <div className="desserto-center-container">
-
-          {/* Poetic Central Headline with Crown Insignia */}
           <div className="desserto-headline-wrap">
             <div className="desserto-crest-crown" aria-hidden="true">
               <span className="crown-line" />
@@ -322,19 +303,16 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
               </div>
               <span className="crown-line" />
             </div>
-            <span className="desserto-eyebrow">NENSHI FOODS · EST. 1968</span>
+            <span className="desserto-eyebrow">NENSHI FOODS · TRADITIONAL INDIAN MITHAI · EST. 1968</span>
             <h1 className="desserto-headline">
               Made slow, <em>made right.</em>
             </h1>
             <p className="desserto-subhead">
-              Real milk. Pure ghee. Traditional recipes.
+              Real milk. Pure cow ghee. Handcrafted Indian sweets.
             </p>
           </div>
 
-          {/* Centerpiece Active Sweet Showcase Card */}
           <div className="desserto-sweet-stage">
-
-            {/* View Mode & Size Toggle Capsules */}
             <div className="desserto-toggles-row">
               {currentSweet.boxImage && (
                 <div className="desserto-view-capsule">
@@ -357,7 +335,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
                 </div>
               )}
 
-              {/* 250g / 500g Size Capsule */}
               <div className="desserto-size-capsule">
                 <button
                   type="button"
@@ -378,7 +355,7 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
               </div>
             </div>
 
-            {/* Butter-Smooth 3D Layered Platters Viewport */}
+            {/* 3D Layered Platters Viewport — LCP prioritized on initial sweet only */}
             <div
               className={`desserto-sweet-visual ${viewMode === 'box' && currentSweet.boxImage ? 'visual-is-box' : ''}`}
               style={{
@@ -392,7 +369,11 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
                   const isActive = idx === activeIndex;
                   const isPast = idx < activeIndex;
                   const isBox = viewMode === 'box' && sweet.boxImage;
-                  const imgSrc = isBox ? sweet.boxImage : sweet.image;
+                  const imgSrc = isBox ? (sweet.boxMobileImage || sweet.boxImage) : (sweet.mobileImage || sweet.image);
+                  const imgSrcSet = isBox
+                    ? `${sweet.boxMobileImage} 640w, ${sweet.boxImage} ${sweet.packagingWidth}w`
+                    : `${sweet.mobileImage} 560w, ${sweet.image} ${sweet.imageWidth}w`;
+                  const isInitialLcp = idx === 0 && !isBox;
 
                   return (
                     <div
@@ -408,10 +389,15 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
                     >
                       <img
                         src={imgSrc}
-                        alt={sweet.name}
+                        srcSet={imgSrcSet}
+                        sizes="(max-width: 767px) 190px, 320px"
+                        width={isBox ? sweet.packagingWidth : sweet.imageWidth}
+                        height={isBox ? sweet.packagingHeight : sweet.imageHeight}
+                        alt={isBox ? sweet.boxAltText : sweet.altText}
                         className={`desserto-hero-img ${isBox ? 'desserto-box-img' : ''}`}
-                        loading="eager"
-                        decoding="async"
+                        loading={isInitialLcp || isActive ? 'eager' : 'lazy'}
+                        fetchPriority={isInitialLcp ? 'high' : undefined}
+                        decoding={isInitialLcp ? 'sync' : 'async'}
                       />
                     </div>
                   );
@@ -426,7 +412,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
               />
             </div>
 
-            {/* Butter-Smooth Layered Descriptor Stage */}
             <div className="desserto-descriptor-stage">
               {SCROLL_SHOWCASE_SWEETS.map((sweet, idx) => {
                 const isActive = idx === activeIndex;
@@ -463,37 +448,36 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
             </div>
           </div>
 
-          {/* Action Buttons (Desserto Pill Style) */}
           <div className="desserto-actions">
             <button
+              type="button"
               className="btn-desserto-primary"
               data-magnetic
-              onClick={() => onQuickAdd({
-                id: `${currentSweet.id}-${selectedSize}`,
-                name: `${currentSweet.name} (${selectedSize} Box)`,
-                priceINR: selectedSize === '500g' ? (currentSweet.price500INR || 300) : currentSweet.priceINR,
-                priceUSD: selectedSize === '500g' ? (currentSweet.price500USD || 5) : currentSweet.priceUSD,
-                weight: `${selectedSize} Box`,
-                image: viewMode === 'box' && currentSweet.boxImage ? currentSweet.boxImage : currentSweet.image
-              })}
+              onClick={() =>
+                onQuickAdd(
+                  getCartItemPayload(currentSweet, selectedSize, {
+                    usePackagingImage: viewMode === 'box'
+                  })
+                )
+              }
             >
-              <Plus size={14} />
+              <Plus size={14} aria-hidden="true" />
               <span>
                 Order {currentSweet.name} ({selectedSize}) · {currency === "INR" ? `₹${selectedSize === '500g' ? (currentSweet.price500INR || 300) : currentSweet.priceINR}` : `$${selectedSize === '500g' ? (currentSweet.price500USD || 5) : currentSweet.priceUSD}`}
               </span>
             </button>
 
-            <a href="#collection" className="btn-desserto-secondary" data-magnetic onClick={onExploreClick}>
-              <span>View All Sweets</span>
-              <ArrowRight size={14} />
-            </a>
+            <Link to={currentSweet.url} className="btn-desserto-secondary" data-magnetic>
+              <span>Explore {currentSweet.name}</span>
+              <ArrowRight size={14} aria-hidden="true" />
+            </Link>
           </div>
 
-          {/* 4 Sweets Tab Selector Capsule */}
-          <div className="desserto-bottom-tabs" role="tablist" data-cursor="drag">
+          <div className="desserto-bottom-tabs" role="tablist" aria-label="Signature sweets showcase" data-cursor="drag">
             {SCROLL_SHOWCASE_SWEETS.map((sweet, idx) => (
               <button
                 key={sweet.id}
+                type="button"
                 role="tab"
                 data-magnetic
                 aria-selected={activeIndex === idx}
@@ -505,11 +489,9 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
               </button>
             ))}
           </div>
-
         </div>
 
-        {/* Scroll Interaction Indicator Hint */}
-        <div className="desserto-scroll-hint">
+        <div className="desserto-scroll-hint" aria-hidden="true">
           <span>
             {activeIndex < SCROLL_SHOWCASE_SWEETS.length - 1
               ? `Scroll to cycle sweets (${currentSweet.number} / 04)`
@@ -517,7 +499,6 @@ export default function ScrollSweetShowcase({ currency = "INR", onQuickAdd, onEx
           </span>
           <ChevronDown size={14} className="scroll-hint-arrow" />
         </div>
-
       </div>
     </section>
   );

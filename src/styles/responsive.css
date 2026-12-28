@@ -216,9 +216,9 @@
   }
 
   .desserto-view-btn {
-    min-height: 36px;
-    padding: 0.28rem 0.7rem;
-    font-size: 0.65rem;
+    min-height: 44px;
+    padding: 0.35rem 0.75rem;
+    font-size: 0.7rem;
   }
 
   .desserto-sweet-visual {
@@ -295,9 +295,9 @@
 
   .btn-desserto-primary,
   .btn-desserto-secondary {
-    min-height: 42px;
-    padding: 0.65rem 0.85rem;
-    font-size: 0.69rem;
+    min-height: 44px;
+    padding: 0.65rem 0.9rem;
+    font-size: 0.72rem;
   }
 
   .desserto-bottom-tabs {
@@ -313,8 +313,8 @@
     min-width: 0;
     flex: 1;
     justify-content: center;
-    min-height: 40px;
-    padding: 0.48rem 0.18rem;
+    min-height: 44px;
+    padding: 0.5rem 0.18rem;
     font-size: 0;
   }
 
@@ -452,8 +452,8 @@
   }
 
   .inspect-btn {
-    min-height: 36px;
-    font-size: 0.67rem;
+    min-height: 44px;
+    font-size: 0.7rem;
   }
 
   .product-footer-row {
@@ -461,9 +461,9 @@
   }
 
   .btn-acquire {
-    min-height: 42px;
-    padding: 0.6rem 0.7rem;
-    font-size: 0.7rem;
+    min-height: 44px;
+    padding: 0.65rem 0.75rem;
+    font-size: 0.72rem;
   }
 
   .crafts-clean-grid {
@@ -662,8 +662,8 @@
   }
 
   .step-btn {
-    width: 34px;
-    height: 34px;
+    width: 44px;
+    height: 44px;
   }
 
   .drawer-panel {

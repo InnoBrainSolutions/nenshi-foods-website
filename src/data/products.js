@@ -1,9 +1,21 @@
-export const CONFECTIONS = [
+// ============================================================================
+// NENSHI FOODS — SINGLE SOURCE OF TRUTH PRODUCT REGISTRY
+// Used by Homepage Showcase, Unboxing Ritual, Collection Grid, Product Pages,
+// Gift Boxes Category Page, Cart IDs, Structured Data (JSON-LD), and Analytics.
+// ============================================================================
+
+export const SIGNATURE_MITHAI = [
   {
     id: "nenshi-kaju-katli",
+    slug: "kaju-katli",
+    url: "/mithai/kaju-katli/",
+    number: "01",
+    total: "04",
     name: "Kaju Katli",
     titleHindi: "काजू कतली",
     category: "Signature Mithai",
+    categorySlug: "mithai",
+    inStock: true,
     priceINR: 300,
     priceUSD: 5,
     price500INR: 550,
@@ -13,12 +25,32 @@ export const CONFECTIONS = [
       { size: "250g", weight: "250g · 12 Pieces", priceINR: 300, priceUSD: 5 },
       { size: "500g", weight: "500g · 24 Pieces", priceINR: 550, priceUSD: 9 }
     ],
-    description: "Our signature Kaju Katli. Made with whole Goan cashews, slow-ground and cooked in desi ghee. Topped with real silver vark and saffron.",
-    tagline: "Our signature Kaju Katli",
+    tagline: "Whole Goan cashews, slow-ground and topped with silver vark.",
+    sub: "Whole Cashews & Pure Silver Leaf",
+    showcaseSub: "Pure Cashews · 100% Vegetarian Silver Leaf",
+    description:
+      "Our signature Kaju Katli. Made with whole Goan cashews, slow-ground without water and cooked in pure cow ghee with cane sugar. Topped with real 100% vegetarian silver vark and Kashmiri saffron.",
+    packagingTag: "Signature Box",
+    packagingDescription:
+      "Presented in our warm ivory gift box with gold borders, an airtight inner tray, and silver-vark Kaju Katli pieces.",
+    packagingSpecs: {
+      cashewContent: "65% whole cashew nuts",
+      varkPurity: "100% vegetarian silver leaf",
+      textureScore: "Soft melt-in-mouth"
+    },
     image: "/images/kaju_katli_luxury.webp",
+    mobileImage: "/images/kaju_katli_luxury-560.webp",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    altText: "Handcrafted Nenshi Foods Kaju Katli diamond pieces topped with vegetarian silver vark and saffron",
     packagingImage: "/images/nenshi-box-kaju-katli.webp",
+    packagingMobileImage: "/images/nenshi-box-kaju-katli-640.webp",
+    packagingWidth: 1024,
+    packagingHeight: 682,
+    boxAltText: "Nenshi Foods Kaju Katli warm ivory and gold-bordered sealed gift box",
     accent: "#C59A45",
     badge: "Bestseller",
+    tastingHighlights: ["Whole Goan Cashews", "Pure Silver Leaf", "Kashmiri Saffron", "Soft Melt-in-Mouth"],
     tastingNotes: {
       aroma: "Toasted cashew with gentle floral saffron",
       texture: "Smooth, soft, and melts on the tongue",
@@ -31,9 +63,15 @@ export const CONFECTIONS = [
   },
   {
     id: "nenshi-milk-cake",
+    slug: "milk-cake",
+    url: "/mithai/milk-cake/",
+    number: "02",
+    total: "04",
     name: "Milk Cake",
     titleHindi: "मिल्क केक",
     category: "Signature Mithai",
+    categorySlug: "mithai",
+    inStock: true,
     priceINR: 150,
     priceUSD: 3,
     price500INR: 300,
@@ -43,15 +81,35 @@ export const CONFECTIONS = [
       { size: "250g", weight: "250g · Caramelized Cuts", priceINR: 150, priceUSD: 3 },
       { size: "500g", weight: "500g · Caramelized Cuts", priceINR: 300, priceUSD: 5 }
     ],
-    description: "Milk simmered for hours on a slow flame until it turns into soft, golden mawa. Flavoured with green cardamom.",
-    tagline: "Slow-cooked golden mawa",
+    tagline: "Milk simmered for hours into rich, golden mawa.",
+    sub: "Slow-Cooked Caramelized Milk",
+    showcaseSub: "Slow-Cooked Whole Milk · Green Cardamom",
+    description:
+      "Full-cream cow milk simmered for hours in heavy brass pans on a slow flame until it turns into soft, golden caramelized mawa with a moist danedaar grain. Flavoured with green cardamom and pistachio slivers.",
+    packagingTag: "Artisan Box",
+    packagingDescription:
+      "Slow-cooked caramelised Milk Cake in a gold-embossed box with sealed lining to preserve moisture and cardamom aroma.",
+    packagingSpecs: {
+      milkReduction: "Slow-reduced pure cow milk",
+      flavorProfile: "Caramelized milk, browned butter, cardamom",
+      textureScore: "Moist and soft grain (danedaar)"
+    },
     image: "/images/milk_cake_luxury.webp",
+    mobileImage: "/images/milk_cake_luxury-560.webp",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    altText: "Traditional Nenshi Foods caramelized Milk Cake cuts garnished with pistachio slivers",
     packagingImage: "/images/nenshi-box-milk-cake.webp",
+    packagingMobileImage: "/images/nenshi-box-milk-cake-640.webp",
+    packagingWidth: 1024,
+    packagingHeight: 682,
+    boxAltText: "Nenshi Foods Milk Cake gold-embossed sealed packaging box",
     accent: "#9E742A",
     badge: "Traditional Recipe",
+    tastingHighlights: ["Pure Cow Milk", "Rich Caramelized Mawa", "Green Cardamom", "Soft Grainy Crumb"],
     tastingNotes: {
       aroma: "Caramelized milk and crushed cardamom",
-      texture: "Soft, succulent, and grainy (*danedaar*) crumb",
+      texture: "Soft, succulent, and grainy (danedaar) crumb",
       sweetness: "Rich caramelized milk sweetness",
       pairing: "Warm Assam black tea or masala chai"
     },
@@ -60,10 +118,16 @@ export const CONFECTIONS = [
     shelfLife: "18 days sealed · 30 days refrigerated"
   },
   {
-    id: "nenshi-mathura-peda",
+    id: "nenshi-mawa-peda",
+    slug: "mawa-peda",
+    url: "/mithai/mawa-peda/",
+    number: "03",
+    total: "04",
     name: "Mawa Peda",
     titleHindi: "मावा पेड़ा",
     category: "Signature Mithai",
+    categorySlug: "mithai",
+    inStock: true,
     priceINR: 150,
     priceUSD: 3,
     price500INR: 300,
@@ -73,12 +137,32 @@ export const CONFECTIONS = [
       { size: "250g", weight: "250g · Classic Medallions", priceINR: 150, priceUSD: 3 },
       { size: "500g", weight: "500g · Classic Medallions", priceINR: 300, priceUSD: 5 }
     ],
-    description: "Roasted khoya pedas with crushed cardamom and a light dusting of sugar. Crafted with slow-roasted cow milk khoya and sealed fresh in our royal packaging box.",
-    tagline: "Roasted khoya pedas",
+    tagline: "Slow-roasted cow milk khoya with fragrant green cardamom.",
+    sub: "Roasted Khoya & Green Cardamom",
+    showcaseSub: "Slow-Roasted Khoya · Cardamom Sugar Dust",
+    description:
+      "Cow milk khoya roasted slowly over gentle heat until golden-brown, infused with crushed green cardamom and topped with pistachios. Sealed fresh in our signature packaging box.",
+    packagingTag: "Artisan Box",
+    packagingDescription:
+      "Cow milk khoya roasted over gentle heat until golden-brown, presented in our gold-filigree Nenshi Mawa Peda gift box.",
+    packagingSpecs: {
+      base: "Slow-roasted milk khoya",
+      flavorProfile: "Toasted milk and crushed cardamom",
+      textureScore: "Velvety, dense fudge"
+    },
     image: "/images/mathura_peda_luxury.webp",
+    mobileImage: "/images/mathura_peda_luxury-560.webp",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    altText: "Hand-shaped Nenshi Foods Mawa Peda made from slow-roasted cow milk khoya and green cardamom",
     packagingImage: "/images/mawa_peda.webp",
+    packagingMobileImage: "/images/mawa_peda-640.webp",
+    packagingWidth: 1536,
+    packagingHeight: 1024,
+    boxAltText: "Nenshi Foods Mawa Peda gold-filigree sealed gift box",
     accent: "#B45309",
     badge: "Classic Recipe",
+    tastingHighlights: ["Slow-Roasted Khoya", "Traditional Seal", "Crushed Cardamom", "Soft Velvety Texture"],
     tastingNotes: {
       aroma: "Roasted milk and fragrant cardamom",
       texture: "Dense, smooth fudge",
@@ -90,10 +174,16 @@ export const CONFECTIONS = [
     shelfLife: "20 days sealed"
   },
   {
-    id: "nenshi-besan-laddu",
+    id: "nenshi-besan-laddoo",
+    slug: "besan-laddoo",
+    url: "/mithai/besan-laddoo/",
+    number: "04",
+    total: "04",
     name: "Besan Laddoo",
     titleHindi: "बेसन लड्डू",
     category: "Signature Mithai",
+    categorySlug: "mithai",
+    inStock: true,
     priceINR: 150,
     priceUSD: 3,
     price500INR: 300,
@@ -103,12 +193,32 @@ export const CONFECTIONS = [
       { size: "250g", weight: "250g · Golden Spheres", priceINR: 150, priceUSD: 3 },
       { size: "500g", weight: "500g · Golden Spheres", priceINR: 300, priceUSD: 5 }
     ],
-    description: "Gram flour slow-roasted in pure desi ghee, hand-rolled with crunchy melon seeds and toasted almonds. Sealed in our signature golden-filigree box.",
-    tagline: "Pure ghee besan laddoo",
+    tagline: "Gram flour slow-roasted in pure desi cow ghee.",
+    sub: "Pure Cow Ghee & Toasted Almonds",
+    showcaseSub: "Pure Cow Ghee · Crunchy Melon Seeds & Almonds",
+    description:
+      "Coarse gram flour (besan) slow-roasted patiently in pure desi cow ghee until nutty and fragrant, hand-rolled with crunchy melon seeds and toasted almonds. Sealed in our signature golden-filigree box.",
+    packagingTag: "Festive Box",
+    packagingDescription:
+      "Gram flour slow-roasted patiently in pure desi ghee, hand-rolled with crunchy melon seeds and presented in our royal Nenshi Besan Laddoo gift box.",
+    packagingSpecs: {
+      gheeGrade: "Pure cow ghee",
+      nuts: "Crunchy almonds & melon seeds",
+      textureScore: "Warm, grainy melt-in-mouth"
+    },
     image: "/images/besan_laddu_luxury.webp",
+    mobileImage: "/images/besan_laddu_luxury-560.webp",
+    imageWidth: 1024,
+    imageHeight: 1024,
+    altText: "Golden Nenshi Foods Besan Laddoo spheres made with pure cow ghee, melon seeds, and toasted almonds",
     packagingImage: "/images/besan_laddoo.webp",
+    packagingMobileImage: "/images/besan_laddoo-640.webp",
+    packagingWidth: 1536,
+    packagingHeight: 1024,
+    boxAltText: "Nenshi Foods Besan Laddoo royal golden-filigree gift box",
     accent: "#D97706",
     badge: "Festive Favorite",
+    tastingHighlights: ["Pure Cow Ghee", "Coarse Gram Flour", "Toasted Almonds", "Melt-in-Mouth"],
     tastingNotes: {
       aroma: "Nutty roasted besan and pure cow ghee",
       texture: "Warm, grainy melt-in-mouth",
@@ -118,18 +228,32 @@ export const CONFECTIONS = [
     ingredients: ["Gram Flour (Besan)", "Pure Cow Ghee", "Raw Cane Sugar", "Melon Seeds", "Almonds"],
     dietary: ["100% Vegetarian", "No Preservatives"],
     shelfLife: "30 days sealed"
-  },
+  }
+];
+
+// Actively sold luxury gift boxes — grounded in verified existing product catalog.
+// TODO (Content Team): Confirm exact per-compartment piece counts and corporate/wedding MOQ for each gift box.
+export const GIFT_BOXES = [
   {
     id: "the-heritage-box",
+    slug: "the-heritage-box",
+    url: "/gift-boxes/#the-heritage-box",
     name: "The Heritage Gift Box",
     titleHindi: "मिठाई उपहार डिब्बा",
     category: "Gift Boxes",
+    categorySlug: "gift-boxes",
+    inStock: true,
     priceINR: 3850,
     priceUSD: 58,
     weight: "1,000g · Assorted 9-Compartment Box",
-    description: "A classic assortment of Kaju Katli, Milk Cake, Mathura Peda, and roasted almonds in a gift box.",
+    description:
+      "A classic assortment of Kaju Katli, Milk Cake, Mawa Peda, and roasted almonds in a luxury gift box.",
     tagline: "For every special occasion",
     image: "/images/ref1.webp",
+    mobileImage: "/images/ref1-640.webp",
+    imageWidth: 2048,
+    imageHeight: 2048,
+    altText: "The Heritage Gift Box by Nenshi Foods — 1,000g assorted 9-compartment Indian mithai and dry fruit box",
     accent: "#9E742A",
     badge: "Popular Gift",
     tastingNotes: {
@@ -144,15 +268,24 @@ export const CONFECTIONS = [
   },
   {
     id: "the-festive-hamper",
+    slug: "the-festive-hamper",
+    url: "/gift-boxes/#the-festive-hamper",
     name: "The Festive Hamper",
     titleHindi: "उत्सव उपहार",
     category: "Gift Boxes",
+    categorySlug: "gift-boxes",
+    inStock: true,
     priceINR: 4600,
     priceUSD: 68,
     weight: "1,250g · Mithai & Dry Fruits",
-    description: "Our grand celebration box. Filled with Kaju Katli, saffron sweets, roasted cashews, and pistachios.",
+    description:
+      "Our grand celebration box. Filled with Kaju Katli, saffron sweets, roasted cashews, and pistachios.",
     tagline: "Made to share with family and friends",
     image: "/images/ref2.webp",
+    mobileImage: "/images/ref2-640.webp",
+    imageWidth: 1620,
+    imageHeight: 1080,
+    altText: "The Festive Hamper by Nenshi Foods — 1,250g celebration box of Kaju Katli, saffron sweets, and roasted dry fruits",
     accent: "#1A7A4A",
     badge: "Festive Collection",
     tastingNotes: {
@@ -167,15 +300,24 @@ export const CONFECTIONS = [
   },
   {
     id: "the-classic-treasury",
+    slug: "the-classic-treasury",
+    url: "/gift-boxes/#the-classic-treasury",
     name: "The Classic Mithai Box",
     titleHindi: "मिठाई का डिब्बा",
     category: "Gift Boxes",
+    categorySlug: "gift-boxes",
+    inStock: true,
     priceINR: 2950,
     priceUSD: 44,
     weight: "750g · 6 Rows of Sweets",
-    description: "Six varieties of our best-loved sweets: kaju katli, pista barfi, Mysore pak, and dry fruit bites.",
+    description:
+      "Six varieties of our best-loved sweets: Kaju Katli, pista barfi, Mysore pak, and dry fruit bites.",
     tagline: "Six sweets in one box",
     image: "/images/ref3.webp",
+    mobileImage: "/images/ref3-640.webp",
+    imageWidth: 1346,
+    imageHeight: 1346,
+    altText: "The Classic Mithai Box by Nenshi Foods — 750g six-row assorted traditional Indian sweets gift box",
     accent: "#0D9488",
     badge: "Family Favorite",
     tastingNotes: {
@@ -190,15 +332,24 @@ export const CONFECTIONS = [
   },
   {
     id: "the-celebration-suite",
+    slug: "the-celebration-suite",
+    url: "/gift-boxes/#the-celebration-suite",
     name: "The Celebration Box",
     titleHindi: "उत्सव उपहार बॉक्स",
     category: "Gift Boxes",
+    categorySlug: "gift-boxes",
+    inStock: true,
     priceINR: 5200,
     priceUSD: 78,
     weight: "1,200g · Two-Tier Gift Box",
-    description: "A two-tier gift box with individually placed sweets, a greeting card, and our finest handcrafted mithai.",
+    description:
+      "A two-tier gift box with individually placed sweets, a greeting card, and our finest handcrafted mithai.",
     tagline: "Perfect for weddings and big celebrations",
     image: "/images/ref4.webp",
+    mobileImage: "/images/ref4-640.webp",
+    imageWidth: 1200,
+    imageHeight: 1466,
+    altText: "The Celebration Box by Nenshi Foods — 1,200g two-tier luxury wedding and festive mithai gift box",
     accent: "#1E3A8A",
     badge: "Wedding Favorite",
     tastingNotes: {
@@ -213,104 +364,74 @@ export const CONFECTIONS = [
   }
 ];
 
-export const UNBOXING_COMPARTMENTS = [
-  {
-    id: "kaju",
-    number: "01",
-    name: "Kaju Katli",
-    sub: "Whole Cashews & Pure Silver Leaf",
-    tag: "Signature Box",
-    priceINR: 300,
-    priceUSD: 5,
-    price500INR: 550,
-    price500USD: 9,
-    weight: "250g / 500g Box",
-    sizes: [
-      { size: "250g", priceINR: 300, priceUSD: 5 },
-      { size: "500g", priceINR: 550, priceUSD: 9 }
-    ],
-    image: "/images/nenshi-box-kaju-katli.webp",
-    desc: "Presented in our warm ivory gift box with gold borders, an airtight inner tray, and silver-vark kaju katli pieces.",
-    specs: {
-      cashewContent: "65% whole cashew nuts",
-      varkPurity: "100% vegetarian silver leaf",
-      textureScore: "Soft melt-in-mouth"
-    },
-    color: "#C59A45"
-  },
-  {
-    id: "milkcake",
-    number: "02",
-    name: "Milk Cake",
-    sub: "Slow-Cooked Caramelized Milk",
-    tag: "Artisan Box",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g Box",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/nenshi-box-milk-cake.webp",
-    desc: "Slow-cooked caramelised milk cake in a gold-embossed box with sealed lining to preserve moisture and cardamom aroma.",
-    specs: {
-      milkReduction: "Slow-reduced pure cow milk",
-      flavorProfile: "Caramelized milk, browned butter, cardamom",
-      textureScore: "Moist and soft grain (*danedaar*)"
-    },
-    color: "#9E742A"
-  },
-  {
-    id: "peda",
-    number: "03",
-    name: "Mawa Peda",
-    sub: "Roasted Khoya & Green Cardamom",
-    tag: "Artisan Box",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g Box",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/mawa_peda.webp",
-    desc: "Cow milk khoya roasted over gentle heat until golden-brown, presented in our gold-filigree Nenshi Mawa Peda luxury gift box.",
-    specs: {
-      base: "Slow-roasted milk khoya",
-      flavorProfile: "Toasted milk and crushed cardamom",
-      textureScore: "Velvety, dense fudge"
-    },
-    color: "#B45309"
-  },
-  {
-    id: "laddu",
-    number: "04",
-    name: "Besan Laddoo",
-    sub: "Pure Cow Ghee & Toasted Almonds",
-    tag: "Festive Box",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g Box",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/besan_laddoo.webp",
-    desc: "Gram flour slow-roasted patiently in pure desi ghee, hand-rolled with crunchy melon seeds and presented in our royal Nenshi Besan Laddoo gift box.",
-    specs: {
-      gheeGrade: "Pure cow ghee",
-      nuts: "Crunchy almonds & melon seeds",
-      textureScore: "Warm, grainy melt-in-mouth"
-    },
-    color: "#D97706"
-  }
-];
+// Combined canonical catalog
+export const CONFECTIONS = [...SIGNATURE_MITHAI, ...GIFT_BOXES];
+
+// Derived views for Homepage Showcase & Unboxing Ritual — 100% consistent IDs & pricing
+export const SCROLL_SHOWCASE_SWEETS = SIGNATURE_MITHAI.map((item) => ({
+  ...item,
+  hindi: item.titleHindi,
+  sub: item.showcaseSub,
+  boxImage: item.packagingImage,
+  boxMobileImage: item.packagingMobileImage,
+  desc: item.description,
+  tastingNotes: item.tastingHighlights
+}));
+
+export const UNBOXING_COMPARTMENTS = SIGNATURE_MITHAI.map((item) => ({
+  id: item.id,
+  slug: item.slug,
+  url: item.url,
+  number: item.number,
+  name: item.name,
+  sub: item.sub,
+  tag: item.packagingTag,
+  category: item.category,
+  priceINR: item.priceINR,
+  priceUSD: item.priceUSD,
+  price500INR: item.price500INR,
+  price500USD: item.price500USD,
+  weight: item.weight,
+  sizes: item.sizes,
+  image: item.packagingImage,
+  mobileImage: item.packagingMobileImage,
+  imageWidth: item.packagingWidth,
+  imageHeight: item.packagingHeight,
+  altText: item.boxAltText,
+  desc: item.packagingDescription,
+  specs: item.packagingSpecs,
+  color: item.accent
+}));
+
+export function getSignatureProductBySlug(slug) {
+  return SIGNATURE_MITHAI.find((item) => item.slug === slug) || null;
+}
+
+export function getCartItemPayload(product, selectedSize = null, { usePackagingImage = false } = {}) {
+  const hasSizes = Array.isArray(product.sizes) && product.sizes.length > 0;
+  const resolvedSize = hasSizes ? (selectedSize || product.sizes[0].size) : null;
+  const sizeObj = hasSizes ? product.sizes.find((s) => s.size === resolvedSize) || product.sizes[0] : null;
+
+  const id = resolvedSize ? `${product.id}-${resolvedSize}` : product.id;
+  const name = resolvedSize ? `${product.name} (${resolvedSize} Box)` : product.name;
+  const weight = sizeObj ? sizeObj.weight : product.weight || "Artisanal Box";
+  const priceINR = sizeObj ? sizeObj.priceINR : product.priceINR;
+  const priceUSD = sizeObj ? sizeObj.priceUSD : product.priceUSD;
+  const image = usePackagingImage && product.packagingImage ? product.packagingImage : product.image;
+
+  return {
+    id,
+    productId: product.id,
+    name,
+    category: product.category || "Traditional Indian Mithai",
+    variant: resolvedSize || "Standard",
+    weight,
+    priceINR,
+    priceUSD,
+    image,
+    url: product.url
+  };
+}
 
 export const FIVE_CRAFTS = [
   {
@@ -352,124 +473,5 @@ export const FIVE_CRAFTS = [
     origin: "Crafted in Small Batches",
     description: "Our halwais cook fresh sweets every morning in small batches — so you always get them at their best.",
     highlight: "Daily small-batch preparation"
-  }
-];
-
-export const SCROLL_SHOWCASE_SWEETS = [
-  {
-    id: "kaju-katli",
-    number: "01",
-    total: "04",
-    name: "Kaju Katli",
-    hindi: "काजू कतली",
-    tagline: "Whole Goan cashews, slow-ground and topped with silver vark.",
-    sub: "Pure Cashews · 100% Vegetarian Silver Leaf",
-    priceINR: 300,
-    priceUSD: 5,
-    price500INR: 550,
-    price500USD: 9,
-    weight: "250g / 500g",
-    sizes: [
-      { size: "250g", priceINR: 300, priceUSD: 5 },
-      { size: "500g", priceINR: 550, priceUSD: 9 }
-    ],
-    image: "/images/kaju_katli_luxury.webp",
-    boxImage: "/images/nenshi-box-kaju-katli.webp",
-    accent: "#C59A45",
-    desc: "Made with whole Goan cashews, slow-ground without water and cooked with pure cane sugar. Topped with silver vark and saffron.",
-    tastingNotes: ["Whole Goan Cashews", "Pure Silver Leaf", "Kashmiri Saffron", "Soft Melt-in-Mouth"],
-    floatingSweets: [
-      { id: "f1", name: "Kaju Diamond", img: "/images/kaju_katli_luxury.webp", x: -280, y: -160, size: 90, rot: -15 },
-      { id: "f2", name: "Silver Leaf", img: "/images/kaju_katli_luxury.webp", x: -320, y: 110, size: 75, rot: 25 },
-      { id: "f3", name: "Saffron Katli", img: "/images/kaju_katli_luxury.webp", x: 290, y: -120, size: 85, rot: 18 },
-      { id: "f4", name: "Cashew Gem", img: "/images/kaju_katli_luxury.webp", x: 310, y: 130, size: 80, rot: -20 }
-    ]
-  },
-  {
-    id: "milk-cake",
-    number: "02",
-    total: "04",
-    name: "Milk Cake",
-    hindi: "मिल्क केक",
-    tagline: "Milk simmered for hours into rich, golden mawa.",
-    sub: "Slow-Cooked Whole Milk · Green Cardamom",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/milk_cake_luxury.webp",
-    boxImage: "/images/nenshi-box-milk-cake.webp",
-    accent: "#9E742A",
-    desc: "Pure whole milk simmered in heavy brass pans until it becomes rich, soft, golden mawa. Finished with cardamom and pistachios.",
-    tastingNotes: ["Pure Cow Milk", "Rich Caramelized Mawa", "Green Cardamom", "Soft Grainy Crumb"],
-    floatingSweets: [
-      { id: "f1", name: "Caramel Core", img: "/images/milk_cake_luxury.webp", x: -290, y: -140, size: 95, rot: -10 },
-      { id: "f2", name: "Mawa Bite", img: "/images/milk_cake_luxury.webp", x: -310, y: 120, size: 80, rot: 20 },
-      { id: "f3", name: "Pistachio Cake", img: "/images/milk_cake_luxury.webp", x: 300, y: -130, size: 88, rot: 15 },
-      { id: "f4", name: "Amber Cut", img: "/images/milk_cake_luxury.webp", x: 280, y: 140, size: 76, rot: -18 }
-    ]
-  },
-  {
-    id: "mathura-peda",
-    number: "03",
-    total: "04",
-    name: "Mawa Peda",
-    hindi: "मावा पेड़ा",
-    tagline: "Roasted khoya with fragrant cardamom.",
-    sub: "Slow-Roasted Khoya · Cardamom Sugar Dust",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/mathura_peda_luxury.webp",
-    boxImage: "/images/mawa_peda.webp",
-    accent: "#B45309",
-    desc: "Cow milk khoya roasted over gentle heat until golden-brown. Hand-stamped and dusted with cardamom sugar, presented in our bespoke gift box.",
-    tastingNotes: ["Slow-Roasted Khoya", "Traditional Seal", "Crushed Cardamom", "Soft Velvety Texture"],
-    floatingSweets: [
-      { id: "f1", name: "Seal Medallion", img: "/images/mathura_peda_luxury.webp", x: -280, y: -150, size: 90, rot: -12 },
-      { id: "f2", name: "Peda Round", img: "/images/mathura_peda_luxury.webp", x: -300, y: 130, size: 82, rot: 22 },
-      { id: "f3", name: "Cardamom Peda", img: "/images/mathura_peda_luxury.webp", x: 310, y: -110, size: 85, rot: 12 },
-      { id: "f4", name: "Golden Khoya", img: "/images/mathura_peda_luxury.webp", x: 290, y: 135, size: 78, rot: -25 }
-    ]
-  },
-  {
-    id: "besan-laddu",
-    number: "04",
-    total: "04",
-    name: "Besan Laddoo",
-    hindi: "बेसन लड्डू",
-    tagline: "Gram flour slow-roasted in pure desi ghee.",
-    sub: "Pure Cow Ghee · Crunchy Melon Seeds & Almonds",
-    priceINR: 150,
-    priceUSD: 3,
-    price500INR: 300,
-    price500USD: 5,
-    weight: "250g / 500g",
-    sizes: [
-      { size: "250g", priceINR: 150, priceUSD: 3 },
-      { size: "500g", priceINR: 300, priceUSD: 5 }
-    ],
-    image: "/images/besan_laddu_luxury.webp",
-    boxImage: "/images/besan_laddoo.webp",
-    accent: "#D97706",
-    desc: "Gram flour roasted slowly in pure desi ghee until fragrant and nutty, hand-rolled with crunchy melon seeds and toasted almonds in our royal gift box.",
-    tastingNotes: ["Pure Cow Ghee", "Coarse Gram Flour", "Toasted Almonds", "Melt-in-Mouth"],
-    floatingSweets: [
-      { id: "f1", name: "Golden Sphere", img: "/images/besan_laddu_luxury.webp", x: -285, y: -155, size: 92, rot: -14 },
-      { id: "f2", name: "Ghee Laddu", img: "/images/besan_laddu_luxury.webp", x: -305, y: 125, size: 78, rot: 28 },
-      { id: "f3", name: "Almond Laddu", img: "/images/besan_laddu_luxury.webp", x: 295, y: -125, size: 86, rot: 14 },
-      { id: "f4", name: "Saffron Pearl", img: "/images/besan_laddu_luxury.webp", x: 300, y: 130, size: 80, rot: -22 }
-    ]
   }
 ];

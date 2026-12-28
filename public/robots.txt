@@ -1,5 +1,5 @@
 User-agent: *
 Allow: /
 
-# Sitemap URL
-Sitemap: https://nenshifoods.in/sitemap.xml
+# Canonical Sitemap URL
+Sitemap: https://www.nenshifoods.in/sitemap.xml

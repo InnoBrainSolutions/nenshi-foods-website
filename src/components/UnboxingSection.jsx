@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { UNBOXING_COMPARTMENTS } from '../data/products';
-import { Plus } from 'lucide-react';
+import { UNBOXING_COMPARTMENTS, getCartItemPayload } from '../data/products';
+import { Plus, ArrowRight } from 'lucide-react';
+import { Link } from '../router';
 
 export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
   const [activeTab, setActiveTab] = useState(0);
@@ -29,8 +30,6 @@ export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
   return (
     <section id="unboxing" className="unboxing-section">
       <div className="container">
-        
-        {/* Clean Editorial Section Header with Scroll Reveal */}
         <div className="clean-section-header text-center reveal-on-scroll">
           <span className="clean-section-eyebrow">PACKAGING</span>
           <h2 className="clean-section-title font-royal">Freshly made. Carefully packed.</h2>
@@ -39,14 +38,12 @@ export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
           </p>
         </div>
 
-        {/* The Clean Compartment Showcase with Staggered Scroll Reveal */}
         <div className="unboxing-clean-wrapper reveal-on-scroll">
-          
-          {/* Minimalist Tab Navigation */}
-          <div className="clean-compartment-tabs" role="tablist" data-cursor="drag">
+          <div className="clean-compartment-tabs" role="tablist" aria-label="Sealed mithai packaging boxes" data-cursor="drag">
             {UNBOXING_COMPARTMENTS.map((item, idx) => (
               <button
                 key={item.id}
+                type="button"
                 role="tab"
                 data-magnetic
                 aria-selected={activeTab === idx}
@@ -59,17 +56,15 @@ export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
             ))}
           </div>
 
-          {/* Clean 2-Column Showcase */}
           <div className="clean-showcase-card">
             <div className="clean-showcase-grid" key={current.id}>
-              
-              {/* Left: Text & Sensory Profile with smooth entrance */}
               <div className="clean-showcase-text">
                 <span className="clean-showcase-tag font-serif">{current.sub}</span>
-                <h3 className="clean-showcase-title font-royal">{current.name}</h3>
+                <h3 className="clean-showcase-title font-royal">
+                  <Link to={current.url} className="product-title-link">{current.name}</Link>
+                </h3>
                 <p className="clean-showcase-desc font-serif">{current.desc}</p>
 
-                {/* Box Size Selector */}
                 <div className="unboxing-size-picker">
                   <span className="unboxing-size-label font-royal">Select Weight:</span>
                   <div className="unboxing-size-btns">
@@ -92,45 +87,49 @@ export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
                   </div>
                 </div>
 
-                <div className="clean-showcase-action">
-                  <button 
+                <div className="clean-showcase-action" style={{ display: 'flex', flexWrap: 'wrap', gap: '0.85rem', alignItems: 'center' }}>
+                  <button
+                    type="button"
                     className="btn-clean-primary"
                     data-magnetic
-                    onClick={() => onQuickAdd({
-                      id: `${current.id}-${selectedSize}`,
-                      name: `${current.name} (${selectedSize} Box)`,
-                      priceINR: activePriceINR,
-                      priceUSD: activePriceUSD,
-                      weight: `${selectedSize} Box`,
-                      image: current.image
-                    })}
+                    onClick={() => onQuickAdd(getCartItemPayload(current, selectedSize))}
                   >
-                    <Plus size={15} />
+                    <Plus size={15} aria-hidden="true" />
                     <span>Add to Bag · {formattedActivePrice}</span>
                   </button>
+                  <Link to="/gift-boxes/" className="card-detail-link" style={{ marginTop: 0 }}>
+                    <span>View Assorted Gift Boxes</span>
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
                 </div>
               </div>
 
-              {/* Right: Crisp Packaging Visual with 3D physical box tilt */}
-              <div 
+              <div
                 className="clean-showcase-media"
                 onMouseMove={handleBoxMouseMove}
                 onMouseLeave={handleBoxMouseLeave}
               >
-                <div 
+                <div
                   className="clean-media-frame"
                   style={{
                     transform: `perspective(900px) rotateY(${boxTilt.x * 6}deg) rotateX(${-boxTilt.y * 6}deg)`,
                     transition: 'transform 0.25s cubic-bezier(0.16, 1, 0.3, 1)'
                   }}
                 >
-                  <img 
-                    src={current.image} 
-                    alt={current.name} 
-                    className="clean-showcase-img" 
+                  <img
+                    src={current.mobileImage || current.image}
+                    srcSet={current.mobileImage ? `${current.mobileImage} 640w, ${current.image} ${current.imageWidth}w` : undefined}
+                    sizes="(max-width: 767px) 92vw, 520px"
+                    width={current.imageWidth}
+                    height={current.imageHeight}
+                    alt={current.altText}
+                    className="clean-showcase-img"
+                    loading="lazy"
+                    decoding="async"
                   />
-                  <div 
-                    className="box-specular-sheen" 
+                  <div
+                    className="box-specular-sheen"
+                    aria-hidden="true"
                     style={{
                       opacity: Math.abs(boxTilt.x) + Math.abs(boxTilt.y) > 0.05 ? 0.35 : 0,
                       transform: `translate(${boxTilt.x * 30}%, ${boxTilt.y * 30}%)`
@@ -138,12 +137,9 @@ export default function UnboxingSection({ currency = "INR", onQuickAdd }) {
                   />
                 </div>
               </div>
-
             </div>
           </div>
-
         </div>
-
       </div>
     </section>
   );
